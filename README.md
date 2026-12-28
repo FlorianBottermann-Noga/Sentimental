@@ -1,0 +1,133 @@
+# Sentimental
+
+**Wie wird über ein Thema geschrieben?** Sentimental liest Texte, zeigt, was gelobt und was
+kritisiert wird, und schreibt daraus einen Bericht, den jeder versteht. Alles läuft auf deinem
+eigenen Rechner, kein Text verlässt ihn.
+
+Kostenlos für Privatleute, Schulen, Behörden und gemeinnützige Organisationen. Für Windows und
+Linux, auf Deutsch.
+
+![Ein Bericht: die Frage als Überschrift, die Antwort in einem Satz, daneben der Stimmungstacho](bilder/bericht.png)
+
+## Installieren
+
+**Windows 10 oder 11:** PowerShell öffnen (Startmenü, „PowerShell“ tippen), diese Zeile einfügen und
+Enter drücken. Administratorrechte brauchst du nicht.
+
+```powershell
+irm https://raw.githubusercontent.com/FlorianBottermann-Noga/Sentimental/main/installieren.ps1 | iex
+```
+
+**Linux** (Ubuntu ab 22.04, Debian ab 12, Linux Mint ab 21, Fedora, openSUSE Tumbleweed): Terminal
+öffnen, diese Zeile einfügen und Enter drücken. Das System fragt nach deinem Passwort.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/FlorianBottermann-Noga/Sentimental/main/installieren.sh | sh
+```
+
+Meldet das Terminal „curl: Befehl nicht gefunden“, nimm stattdessen diese Zeile:
+
+```bash
+wget -qO- https://raw.githubusercontent.com/FlorianBottermann-Noga/Sentimental/main/installieren.sh | sh
+```
+
+Der Befehl lädt die neueste Fassung, prüft ihre Prüfsumme und installiert sie. Wer lieber selbst
+herunterlädt, findet die Dateien unter
+[Releases](https://github.com/FlorianBottermann-Noga/Sentimental/releases/latest).
+
+<details>
+<summary>Windows blockiert die Datei?</summary>
+
+Die App ist noch nicht digital signiert. Lädst du die EXE-Datei im Browser herunter, warnt Windows
+beim Öffnen („Der Computer wurde durch Windows geschützt“); mit „Weitere Informationen“ und
+„Trotzdem ausführen“ geht es weiter. Mit dem Befehl oben erscheint diese Warnung in der Regel
+nicht. Ist in Windows 11 die „intelligente App-Steuerung“ eingeschaltet, kann sie die App ganz
+blockieren.
+
+</details>
+
+## Was du brauchst
+
+- einen 64-Bit-Prozessor von Intel oder AMD, ab etwa 2015
+- 16 GB Arbeitsspeicher
+- etwa 36 GB freien Platz, am besten auf einer SSD
+
+Beim ersten Start lädt die App mit einem Klick zwei Sprachmodelle (zusammen etwa 35 GB). Danach
+arbeitet sie ohne Internet; nur Webseiten holt sie, wenn du es möchtest.
+
+## So geht es
+
+1. **Frage stellen,** etwa „Wie kommt die neue Stadtbibliothek an?“
+2. **Quellen hinzufügen:** Texte, PDF, Word, Tabellen, Webseiten, Bilder, Scans, Audio und Video
+3. **Analysieren.** Die App lässt sich Zeit, etwa zwei Minuten je Textstelle, und arbeitet im
+   Hintergrund. Du kannst jederzeit anhalten und später weitermachen.
+4. **Bericht lesen und speichern,** als PDF, HTML oder Bild, zum Beispiel für einen Blogbeitrag
+
+Mehr steht im [Handbuch](HANDBUCH.md), das auch in der App steckt (Taste F1).
+
+| Themen: was gelobt und kritisiert wird | Wortwolke |
+|---|---|
+| ![Themen als Blasen, groß nach Häufigkeit, grün bei Lob und rot bei Kritik](bilder/themen.png) | ![Wortwolke: Themen dunkel, lobende Wörter grün, kritische rot](bilder/wortwolke.png) |
+| **Textstellen mit Belegen** | **Verlauf über die Zeit** |
+| ![Text mit eingefärbten Stellen und unterstrichenen Belegen](bilder/textstellen.png) | ![Lob und Kritik je Jahrhundert mit Spannen und einem Stichtag](bilder/zeit.png) |
+
+Alle Beispiele sind frei erfunden.
+
+## Wie verlässlich ist das?
+
+Zwei Sprachmodelle verschiedener Hersteller, Gemma 4 von Google und Qwen3.6 von Alibaba, prüfen sich
+gegenseitig. Werden sie sich nicht einig, zeigt die App die Stelle als „strittig“, statt zu raten.
+
+In einem Test mit 231 deutschen Tweets, bei denen sich zwei Fachleute einig waren, traf dieses
+Verfahren in **79 %** der Fälle dasselbe Urteil (95-%-Intervall 72–85 %); bei 89 % der Texte legte es
+sich fest. Das Ziel von 80 % ist damit knapp verfehlt. Deshalb steht über jedem Bericht „Vorläufig“,
+und jede Zahl nennt ihre Unsicherheit. Ein Bericht ist eine Lesart der Quellen, kein Beweis.
+
+Die App bewertet Texte, nicht Menschen. Sie erkennt keine Gefühle und bildet keine Kennzahlen zu
+einzelnen Personen.
+
+## Deine Daten
+
+Kein Konto, keine Werbung, keine Auswertung deines Verhaltens. Texte, Analysen und Berichte bleiben
+auf deinem Rechner. Ins Internet geht die App nur, wenn du ein Modell lädst, nach einer neueren
+Fassung davon suchst (beides bei huggingface.co) oder eine Webseite holst.
+
+## Aktualisieren und entfernen
+
+**Aktualisieren:** denselben Befehl noch einmal ausführen. Analysen und Modelle bleiben erhalten.
+
+**Entfernen:** unter Windows in den Einstellungen unter „Apps“. Unter Ubuntu, Debian und Linux Mint
+mit diesem Befehl, unter Fedora mit `dnf` und unter openSUSE mit `zypper` statt `apt`:
+
+```bash
+sudo apt remove sentimental
+```
+
+Deine Analysen und die Modelle bleiben dabei auf dem Rechner. Wo sie liegen, steht im
+[Handbuch](HANDBUCH.md#deine-daten).
+
+## Lizenz
+
+© 2026 Florian Bottermann-Noga. Sentimental ist frei für **nichtkommerzielle** Nutzung.
+
+| Wer oder wofür | Erlaubt? |
+|---|---|
+| Privat, Hobby, Lernen | ja, kostenlos |
+| Öffentliche Verwaltung und Behörden | ja, kostenlos |
+| Gemeinnützige Organisationen | ja, kostenlos |
+| Schulen, Hochschulen, öffentliche Forschung | ja, kostenlos |
+| Unternehmen, Selbstständige, bezahlte Aufträge | nur mit vorheriger Erlaubnis |
+| Verkaufen, in ein Produkt einbauen, als Dienst anbieten | nur mit vorheriger Erlaubnis |
+
+Es gilt die [PolyForm Noncommercial License 1.0.0](LICENSE.md), auf Deutsch erklärt in
+[LIZENZ.md](LIZENZ.md). Der Quelltext ist nicht veröffentlicht. Sentimental ist deshalb keine
+„Open Source“-Software.
+
+**Du möchtest Sentimental kommerziell nutzen?**
+[Stell hier eine Anfrage](https://github.com/FlorianBottermann-Noga/Sentimental/issues/new?template=kommerzielle-nutzung.yml),
+bevor du anfängst.
+
+## Fehler und Ideen
+
+Schreib ein [Issue](https://github.com/FlorianBottermann-Noga/Sentimental/issues). Issues sind
+öffentlich: Bitte keine persönlichen Daten und keine vertraulichen Texte hineinschreiben.
