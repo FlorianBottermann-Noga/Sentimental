@@ -212,7 +212,7 @@ function Bau-Installieren($bau) {
         Start-Sleep -Seconds 3
         Get-Process -Name $Prozess -ErrorAction SilentlyContinue | Stop-Process -Force
     }
-    Write-Host "Lade die neueste Entwicklung: $(Bau-Text $bau) (etwa 70 MB) …"
+    Write-Host "Lade die neueste Entwicklung: $(Bau-Text $bau) (etwa 32 MB) …"
     $teil = Join-Path $Ziel 'download'
     if (Test-Path -LiteralPath $teil) { Remove-Item -LiteralPath $teil -Recurse -Force }
     & gh run download $bau.Id -R $Repo -n $Artefakt -D $teil

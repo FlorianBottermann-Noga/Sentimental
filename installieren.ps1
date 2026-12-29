@@ -29,7 +29,7 @@
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
         New-Item -ItemType Directory -Path $ordner | Out-Null
 
-        Write-Host 'Lade Sentimental (etwa 70 MB) ...'
+        Write-Host 'Lade Sentimental (etwa 32 MB) ...'
         $summen = Join-Path $ordner 'SHA256SUMS'
         $setup = Join-Path $ordner $datei
         try {
