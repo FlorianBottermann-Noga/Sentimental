@@ -100,7 +100,7 @@ function vorlage(ausdruck, inhaber) {
   return lesen(join(TEXTE, `${wahl}.txt`)).replace("{inhaber}", inhaber);
 }
 
-const ohneMail = (name) => name.replace(/\s*<[^>]*>/g, "").trim();
+const ohneMail = (name) => name.split("<", 1)[0].trim();
 
 /** Rust-Crates, die in eines der Programme eingebaut werden, für alle Zielplattformen. */
 function rustPakete() {
