@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "standard",
+  "description": "Rechte des Hauptfensters: eigene Befehle, Dateien öffnen und speichern über die Dialoge des Systems.",
+  "windows": ["main"],
+  "permissions": ["core:default", "dialog:allow-open", "dialog:allow-save"]
+}

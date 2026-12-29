@@ -1,0 +1,19 @@
+[package]
+name = "sentiment-sprachmodell"
+description = "Eigener Prozess, der ein lokales Sprachmodell (llama.cpp) für die Bewertung ausführt"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "sentiment-sprachmodell"
+path = "src/main.rs"
+
+[dependencies]
+sentiment-kern = { path = "../kern" }
+serde_json.workspace = true
+num_cpus = "=1.17.0"
+llama-cpp-2 = { version = "=0.1.161", default-features = false, features = ["common"] }

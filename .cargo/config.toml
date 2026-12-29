@@ -1,0 +1,28 @@
+# llama.cpp (Crate sprachmodell) und whisper.cpp (Crate erkennung) für eine feste, verbreitete
+# Grundausstattung bauen statt für den Rechner, auf dem gebaut wird: AVX2, FMA, F16C und BMI2 (Intel
+# seit 2013, AMD seit 2015). Der Rust-Teil bleibt allgemein; die Prozesse prüfen beim Start, ob
+# der Prozessor das kann, und sagen es sonst, statt abzustürzen. GGML_NATIVE muss aus sein, sonst
+# übernähme whisper.cpp die Befehlssätze des Bau-Rechners.
+[env]
+GGML_NATIVE = "OFF"
+GGML_AVX = "ON"
+GGML_AVX2 = "ON"
+GGML_FMA = "ON"
+GGML_F16C = "ON"
+GGML_BMI2 = "ON"
+# Keine umgepackte Zweitkopie der Gewichte im Arbeitsspeicher: Ohne diese Abkürzung bleibt das
+# Modell per mmap auf der Platte und wird nur bei Bedarf gelesen. So passen auch die großen
+# Modelle des Sorgfaltsmodus (14 und 20 GB) auf Rechner mit 16 GB; die Hauptmessung lief so.
+GGML_CPU_REPACK = "OFF"
+# Windows: C-Laufzeit fest einbinden, damit kein Visual-C++-Paket installiert sein muss. Die
+# Crate setzt dafür nur Compiler-Schalter; CMake (ab Richtlinie CMP0091) legt die Laufzeit aber
+# über CMAKE_MSVC_RUNTIME_LIBRARY fest und nähme sonst die DLL-Fassung. Außerhalb von MSVC
+# wird die Angabe nicht benutzt.
+LLAMA_STATIC_CRT = "1"
+CMAKE_MSVC_RUNTIME_LIBRARY = "MultiThreaded"
+# Tesseract (Crate erkennung): Das deutsche Modell bringt die App selbst mit (erkennung/daten);
+# die Crate soll beim Bauen keine weiteren Modelle laden.
+TESSERACT_RS_SKIP_TESSDATA = "1"
+
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]

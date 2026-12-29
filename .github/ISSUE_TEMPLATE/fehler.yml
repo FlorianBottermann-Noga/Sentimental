@@ -1,0 +1,29 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie erwartet
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dieser Bericht ist **öffentlich**: Bitte keine persönlichen Daten und keine vertraulichen
+        Texte, auch nicht in Bildern. Nimm erfundene Beispiele.
+  - type: input
+    id: fassung
+    attributes:
+      label: Fassung und Betriebssystem
+      description: Die Fassung steht in der App unter „Einstellungen“, „Über die App“
+      placeholder: 0.14.1, Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Was hast du getan?
+    validations:
+      required: true
+  - type: textarea
+    id: ergebnis
+    attributes:
+      label: Was hast du erwartet, und was ist passiert?
+    validations:
+      required: true

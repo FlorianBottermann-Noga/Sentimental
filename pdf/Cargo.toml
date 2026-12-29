@@ -1,0 +1,22 @@
+[package]
+name = "sentiment-pdf"
+description = "Setzt Bericht und Bilder mit Typst als PDF und PNG"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+typst = "=0.15.1"
+typst-layout = "=0.15.1"
+typst-pdf = "=0.15.1"
+typst-render = "=0.15.1"
+# Nur der JPEG-Kodierer, für die Kurzfassung als Bild (schon über typst im Lockfile).
+image = { version = "=0.25.10", default-features = false, features = ["jpeg"] }
+sentiment-kern = { path = "../kern" }
+
+[dev-dependencies]
+serde_json.workspace = true
+chrono.workspace = true

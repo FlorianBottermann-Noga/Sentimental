@@ -1,0 +1,175 @@
+{
+  "verfahren": "sprachmodell:7485fe6f11af:3",
+  "datensatz": "PotTS",
+  "textsorte": "Tweets aus Alltag und Politik von 2013",
+  "urheber": "Uladzimir Sidarenka",
+  "lizenz": "MIT",
+  "adresse": "https://huggingface.co/datasets/Alienmaster/PotTS/tree/3ca0b711a41a7b0ab0ea895a81f2442119845913",
+  "dateien": [
+    {
+      "name": "dev/7.addition.tsv",
+      "sha256": "808db4fa24a53a4e03f2725c3be5b9553ec828b293a20571c5d0dcbc5c8a954d"
+    },
+    {
+      "name": "dev/7.federal_election.tsv",
+      "sha256": "845240fa1b8b6bf5ef7d494bf8b6b3e1853a8a37056c31007cc8562f274cd868"
+    },
+    {
+      "name": "dev/7.federal_election_addition.tsv",
+      "sha256": "f9aa44ca9b73c87b76709f52730da38f3fe7989c2e8d81be8a02b8c167d61b01"
+    },
+    {
+      "name": "dev/7.general.tsv",
+      "sha256": "b4b352a422335c2beef86fa938f19e3c370b22a074b3e75b3766a794e76b9d48"
+    },
+    {
+      "name": "dev/7.politics.tsv",
+      "sha256": "bc55a5ad69d6fe01ed0128642701acf4e51d9312f0df81d0d0433a01e29ece76"
+    },
+    {
+      "name": "dev/7.politics_addition.tsv",
+      "sha256": "66af56934c4cd9435d6418e53eb2ca33bc52893f1c283eeb89e1f11e689c768c"
+    },
+    {
+      "name": "dev/7.pope_election.tsv",
+      "sha256": "df7f05bf3f82b3531708fee48c05f6fd59a66b693260daa37ebed9092bd06cc7"
+    },
+    {
+      "name": "dev/7.pope_election_addition.tsv",
+      "sha256": "bc05c8a839aba707623071f8185ba3e40f5cb6113accf70d3205ec3df14f0d5e"
+    },
+    {
+      "name": "test/8.addition.tsv",
+      "sha256": "b034efc15718bae8723e35751ce297b049b61427d477d65dd1cb67cf93158b50"
+    },
+    {
+      "name": "test/8.federal_election.tsv",
+      "sha256": "c7384dc67505535a251e045bdefc14f64ccf5f0672edcb0f94394fd99e711f6e"
+    },
+    {
+      "name": "test/8.federal_election_addition.tsv",
+      "sha256": "9c29118ad03c62fbfc81fe5b1435b85a1cdd59d88b6c2ad7bc90beff2e9dbbd4"
+    },
+    {
+      "name": "test/8.general.tsv",
+      "sha256": "9759793fe9884a0b0ab44f0638582aab2d0192c26bec697f73b0c9ddc8f5dd8b"
+    },
+    {
+      "name": "test/8.politics.tsv",
+      "sha256": "4d14b05a9285998c39d02fd4cb2cd3c1625e584f2d293596f9d2bee8e196cde9"
+    },
+    {
+      "name": "test/8.politics_addition.tsv",
+      "sha256": "36320fab987994524bdfb0a672cb5c53d67b3265f7d8434e6206672be53169df"
+    },
+    {
+      "name": "test/8.pope_election.tsv",
+      "sha256": "82a728460f841d3ad98829d0f263a4a4f5833b1d027dc2cb7e5a13d6b010314f"
+    },
+    {
+      "name": "test/8.pope_election_addition.tsv",
+      "sha256": "0e8aede7a7d1b5d87a90ce50341c5dc85a711e666ec3261561d0345e6c859bed"
+    },
+    {
+      "name": "test/9.addition.tsv",
+      "sha256": "4079a33215811b4fcbb40b47aff7ab1e3ada5a640c7d22d1ef854f8ac2c79206"
+    },
+    {
+      "name": "test/9.federal_election.tsv",
+      "sha256": "1a24b0f1ceea41074506307562a08ee8d4b19fab2489e8b581b2a62975c83606"
+    },
+    {
+      "name": "test/9.federal_election_addition.tsv",
+      "sha256": "41708343a3a4c7dc01ad1f4dbf853806408f7348370f4aa94f27ba358694be4f"
+    },
+    {
+      "name": "test/9.general.tsv",
+      "sha256": "70615e27fe4073b8dde3d37335e0824b2b735a278cd8843f2cc1464574b251dc"
+    },
+    {
+      "name": "test/9.politics.tsv",
+      "sha256": "69a6987a5a63fc1d93ec44219cc53d3057b30a95586bb9b80db1774a1ac90fb3"
+    },
+    {
+      "name": "test/9.politics_addition.tsv",
+      "sha256": "6095bd5e36228a57fa79edb76233ed20f0a3b35dde1c06215a75e07b4d89cf27"
+    },
+    {
+      "name": "test/9.pope_election.tsv",
+      "sha256": "5e9a0d3363d8070d3617dc2e466b49a4df0245a32f46a460674881f17755702e"
+    },
+    {
+      "name": "test/9.pope_election_addition.tsv",
+      "sha256": "27c5be5ad60598553d1a5114968d92c60707a920f23c2b9e44d67d22cff4b22e"
+    }
+  ],
+  "auswahl": "Ausgewählt wurden aus den Entwicklungs- und Testdaten Tweets mit der Bewertung des Datensatzes, die die App als einen einzigen Abschnitt liest, ohne doppelte; daraus zufällig mit festem Startwert 100 positive, 100 neutrale und 100 negative.",
+  "einordnung": "Die Fassung des Datensatzes zählt auch einzelne wertende Wörter, Emoticons und subjektive Tatsachen (etwa „Weißer Rauch“) als Bewertung, die App nicht; deshalb dient diese Messung dem Vergleich.",
+  "gemessenAm": "2026-12-20",
+  "verwechslung": [
+    {
+      "klasse": "positiv",
+      "gesagt": {
+        "positiv": 42,
+        "neutral": 25,
+        "negativ": 15,
+        "gemischt": 3,
+        "nicht_beurteilbar": 15
+      }
+    },
+    {
+      "klasse": "neutral",
+      "gesagt": {
+        "positiv": 11,
+        "neutral": 61,
+        "negativ": 19,
+        "nicht_beurteilbar": 9
+      }
+    },
+    {
+      "klasse": "negativ",
+      "gesagt": {
+        "positiv": 3,
+        "neutral": 32,
+        "negativ": 58,
+        "gemischt": 1,
+        "nicht_beurteilbar": 6
+      }
+    }
+  ],
+  "guete": {
+    "anzahl": 300,
+    "makroF1": 0.5674204108837135,
+    "makroF1Unten": 0.5087360205377883,
+    "makroF1Oben": 0.6232168275643389,
+    "genauigkeit": 0.5366666666666666,
+    "genauigkeitUnten": 0.4801320652390865,
+    "genauigkeitOben": 0.5922741168711132,
+    "jeKlasse": [
+      {
+        "klasse": "positiv",
+        "anzahl": 100,
+        "gesagt": 56,
+        "praezision": 0.75,
+        "trefferquote": 0.42,
+        "f1": 0.5384615384615384
+      },
+      {
+        "klasse": "neutral",
+        "anzahl": 100,
+        "gesagt": 118,
+        "praezision": 0.5169491525423728,
+        "trefferquote": 0.61,
+        "f1": 0.5596330275229358
+      },
+      {
+        "klasse": "negativ",
+        "anzahl": 100,
+        "gesagt": 92,
+        "praezision": 0.6304347826086957,
+        "trefferquote": 0.58,
+        "f1": 0.6041666666666666
+      }
+    ]
+  }
+}

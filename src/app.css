@@ -1,0 +1,283 @@
+/* Gestaltungssystem: eine Schrift (Open Sans), eine Skala, wenige Töne, viel Luft.
+   Laut sind nur die Daten. Größen, Abstände und Farben kommen nur aus diesen Variablen. */
+
+@font-face { font-family: "Open Sans"; font-weight: 400; font-style: normal; font-display: block; src: url("../kern/schriften/OpenSans-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Open Sans"; font-weight: 400; font-style: italic; font-display: block; src: url("../kern/schriften/OpenSans-Italic.ttf") format("truetype"); }
+@font-face { font-family: "Open Sans"; font-weight: 600; font-style: normal; font-display: block; src: url("../kern/schriften/OpenSans-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Open Sans"; font-weight: 700; font-style: normal; font-display: block; src: url("../kern/schriften/OpenSans-Bold.ttf") format("truetype"); }
+@font-face { font-family: "Open Sans"; font-weight: 800; font-style: normal; font-display: block; src: url("../kern/schriften/OpenSans-ExtraBold.ttf") format("truetype"); }
+
+:root {
+  color-scheme: light dark;
+
+  /* Schrift und Skala (groß → klein) */
+  --schrift: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gr-gross: 30px;   /* Begrüßung, große Zahlen */
+  --gr-titel: 24px;   /* Titel einer Analyse */
+  --gr-h2: 18px;      /* Abschnitt */
+  --gr-h3: 15px;      /* Karte, Unterabschnitt */
+  --gr-lesen: 17px;   /* Lesetext: Quellen im Lesemodus, Textansicht, Prüfen */
+  --gr-text: 14px;    /* Fließtext, Bedienelemente */
+  --gr-klein: 13px;   /* Erklärungen, Hinweise */
+  --gr-mini: 12px;    /* Beschriftungen, Legenden, Tabellenköpfe */
+  --gr-zeile: 11px;   /* Überzeilen in Großbuchstaben */
+  --dick: 700;
+  --halb: 600;
+
+  /* Abstände */
+  --a1: 4px;
+  --a2: 8px;
+  --a3: 12px;
+  --a4: 16px;
+  --a5: 24px;
+  --a6: 32px;
+  --a7: 48px;
+
+  /* Formen */
+  --rund-k: 8px;
+  --rund: 12px;
+  --rund-g: 16px;
+
+  /* Farben */
+  --flaeche: #f6f7f9;
+  --karte: #ffffff;
+  --leiste: #fbfbfc;
+  --linie: #e6e8ec;
+  --text: #1d2430;
+  --text-2: #5b6573;
+  --text-3: #68727f;
+  --akzent: #1d2430;
+  --fokus: #2b7bd6;
+  --markiert: rgb(29 36 48 / 0.06);
+  --positiv: #1a9e77;
+  --neutral: #9aa3ad;
+  --negativ: #e4572e;
+  --gemischt: #8e6cc4;
+  --nicht: #d9dde2;
+  --positiv-hauch: rgb(26 158 119 / 0.12);
+  --negativ-hauch: rgb(228 87 46 / 0.13);
+  --gemischt-hauch: rgb(142 108 196 / 0.12);
+  --warn-grund: #fff6e0;
+  --warn-text: #7a5300;
+  /* Fehler und Löschen: dunkler als --negativ, denn das heißt in der App „Kritik“. */
+  --fehler: #b42318;
+  --fehler-grund: #b42318;
+  --schatten: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
+  --schatten-hoch: 0 12px 32px rgb(16 24 40 / 0.14), 0 2px 6px rgb(16 24 40 / 0.08);
+
+  font-family: var(--schrift);
+  font-size: var(--gr-text);
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--flaeche);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --flaeche: #0f1318;
+    --karte: #161b22;
+    --leiste: #12161c;
+    --linie: #262d36;
+    --text: #e6e9ee;
+    --text-2: #a3acb9;
+    --text-3: #8a94a3;
+    --akzent: #e6e9ee;
+    --fokus: #6aa8ee;
+    --markiert: rgb(230 233 238 / 0.07);
+    --positiv: #2bb58b;
+    --neutral: #8b95a1;
+    --negativ: #f06a43;
+    --gemischt: #a184d6;
+    --nicht: #39414c;
+    --positiv-hauch: rgb(43 181 139 / 0.16);
+    --negativ-hauch: rgb(240 106 67 / 0.17);
+    --gemischt-hauch: rgb(161 132 214 / 0.16);
+    --warn-grund: #2a2210;
+    --warn-text: #f0c766;
+    --fehler: #ff8f85;
+    --fehler-grund: #c93a30;
+    --schatten: none;
+    --schatten-hoch: 0 12px 32px rgb(0 0 0 / 0.5);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body { background: var(--flaeche); }
+
+h1, h2, h3 { margin: 0; letter-spacing: -0.01em; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: var(--gr-titel); font-weight: var(--dick); }
+h2 { font-size: var(--gr-h2); font-weight: var(--dick); }
+h3 { font-size: var(--gr-h3); font-weight: var(--halb); }
+/* Keine einzelnen Wörter in der letzten Zeile eines Absatzes. */
+p, li, dd { text-wrap: pretty; }
+p { margin: 0; }
+a { color: inherit; text-underline-offset: 2px; }
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 1px solid var(--linie);
+  background: var(--karte);
+  border-radius: var(--rund-k);
+  padding: 5px 12px;
+  min-height: 32px;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.05s;
+}
+button:hover:not(:disabled) { border-color: var(--text-3); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { cursor: default; opacity: 0.45; }
+button.haupt { background: var(--akzent); color: var(--karte); border-color: var(--akzent); font-weight: var(--halb); padding: 5px 18px; }
+button.haupt:hover:not(:disabled) { opacity: 0.9; border-color: var(--akzent); }
+button.leise { border-color: transparent; background: transparent; color: var(--text-2); }
+button.leise:hover:not(:disabled) { color: var(--text); border-color: transparent; background: var(--markiert); }
+button.gefahr { background: var(--fehler-grund); color: #fff; border-color: var(--fehler-grund); font-weight: var(--halb); }
+button.gefahr:hover:not(:disabled) { background: color-mix(in srgb, var(--fehler-grund) 88%, #000); border-color: transparent; }
+/* Ein Knopf im Satz, der wie ein Verweis aussieht. */
+button.verweis { background: none; border: none; border-radius: 2px; padding: 0; min-height: 0; color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+button.verweis:hover:not(:disabled) { text-decoration-thickness: 2px; }
+/* Symbolknöpfe (Menü, Schließen, Seitenleiste) */
+button.symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-2);
+}
+button.symbol:hover:not(:disabled) { background: var(--markiert); color: var(--text); border-color: transparent; }
+button.symbol svg { width: 18px; height: 18px; }
+
+/* Fokusrahmen nur bei Bedienung mit der Tastatur, nicht nach einem Mausklick (WebKit zeichnet sonst seinen eigenen). */
+:focus:not(:focus-visible) { outline: none; }
+:focus-visible { outline: 2px solid var(--fokus); outline-offset: 2px; }
+/* Dialoge erhalten beim Öffnen selbst den Fokus (siehe lib/dialog.ts); ein Rahmen darum wäre nur Lärm. */
+dialog:focus, dialog:focus-visible { outline: none; }
+
+input, textarea, select {
+  font: inherit;
+  color: inherit;
+  background: var(--karte);
+  border: 1px solid var(--linie);
+  border-radius: var(--rund-k);
+  padding: 6px 10px;
+  width: 100%;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--text-3); }
+input::placeholder, textarea::placeholder { color: var(--text-3); }
+textarea { resize: vertical; min-height: 120px; line-height: 1.55; }
+input[type="checkbox"], input[type="radio"] { width: auto; padding: 0; margin: 0; accent-color: var(--akzent); }
+/* Eigene Auswahlliste statt der Systemoptik: gleiche Fläche, Schrift und Höhe wie Eingabefelder. */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 6px 32px 6px 10px;
+  cursor: pointer;
+  font-weight: 400;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%238a93a3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px 12px;
+}
+select:disabled { cursor: default; opacity: 0.6; }
+progress { accent-color: var(--akzent); }
+
+.karte {
+  background: var(--karte);
+  border: 1px solid var(--linie);
+  border-radius: var(--rund);
+  box-shadow: var(--schatten);
+  padding: var(--a5);
+}
+.leise-text { color: var(--text-2); }
+.klein { font-size: var(--gr-klein); }
+.mini { font-size: var(--gr-mini); }
+.zahl { font-variant-numeric: tabular-nums; }
+.ueberzeile { font-size: var(--gr-zeile); font-weight: var(--halb); letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-3); }
+
+.punkt {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  vertical-align: baseline;
+  margin-right: 6px;
+}
+
+.legende { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; padding: 0; margin: var(--a3) 0 0; font-size: var(--gr-mini); color: var(--text-2); }
+
+/* Der Hinweis liegt als Popover auch über offenen Dialogen (siehe lib/Tipp.svelte). */
+.tipp {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: none;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 60;
+  background: var(--text);
+  color: var(--karte);
+  border-radius: var(--rund-k);
+  padding: 6px 10px;
+  font-size: var(--gr-mini);
+  line-height: 1.45;
+  max-width: 280px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
+}
+
+table.tabelle { width: 100%; border-collapse: collapse; font-size: var(--gr-klein); }
+table.tabelle th { text-align: left; font-weight: var(--halb); font-size: var(--gr-mini); color: var(--text-2); padding: 6px 8px; border-bottom: 1px solid var(--linie); }
+table.tabelle td { padding: 6px 8px; border-bottom: 1px solid var(--linie); }
+table.tabelle td.r, table.tabelle th.r { text-align: right; font-variant-numeric: tabular-nums; }
+
+details.tabellenansicht { margin-top: var(--a4); }
+details.tabellenansicht > summary { cursor: pointer; color: var(--text-2); font-size: var(--gr-klein); width: fit-content; }
+details.tabellenansicht[open] > summary { margin-bottom: var(--a2); }
+
+/* Dialoge: dieselbe Hülle für alle Fenster über der App, immer ein natives <dialog> mit
+   showModal(). Die Breite setzt jedes Fenster über --dialog-breite; den Innenabstand hat sein Inhalt. */
+dialog.dialog {
+  width: min(var(--dialog-breite, 560px), calc(100vw - 2 * var(--a5)));
+  max-height: calc(100vh - 2 * var(--a5));
+  padding: 0;
+  border: 1px solid var(--linie);
+  border-radius: var(--rund-g);
+  background: var(--karte);
+  color: var(--text);
+  box-shadow: var(--schatten-hoch);
+}
+/* Fenster in voller Höhe, deren Inhalt innen scrollt (Handbuch, Lesemodus …) */
+dialog.dialog.hoch { height: calc(100vh - 2 * var(--a5)); overflow: hidden; }
+dialog.dialog.hoch[open] { display: flex; flex-direction: column; }
+dialog.dialog::backdrop,
+.abdunklung { background: rgb(15 19 24 / 0.42); }
+.dialog-knoepfe { display: flex; justify-content: flex-end; gap: var(--a2); flex-wrap: wrap; }
+
+/* Die Wortwolke auf eigener Fläche, hell oder dunkel gewählt: gleiche Anordnung, nur andere
+   Farben (wortgleich mit kern::wortwolke::farben_css, GRUND_HELL und GRUND_DUNKEL). */
+:root {
+  --ww-grund-hell: #fbfaf7;
+  --ww-grund-dunkel: #0f1a2b;
+}
+.buehne-hell { background: var(--ww-grund-hell); --ww-legende: #4a5566; }
+.buehne-dunkel { background: var(--ww-grund-dunkel); --ww-legende: #a9b5c6; }
+.buehne-hell .wortwolke .ww-t1{fill:#14213a}.buehne-hell .wortwolke .ww-t2{fill:#24324d}.buehne-hell .wortwolke .ww-t3{fill:#36445e}.buehne-hell .wortwolke .ww-lob{fill:#13805e}.buehne-hell .wortwolke .ww-kritik{fill:#c8451f}.buehne-hell .wortwolke .ww-gemischt{fill:#7553b0}
+.buehne-dunkel .wortwolke .ww-t1{fill:#f1f5fb}.buehne-dunkel .wortwolke .ww-t2{fill:#dbe3ee}.buehne-dunkel .wortwolke .ww-t3{fill:#c5d0e0}.buehne-dunkel .wortwolke .ww-lob{fill:#2bb58b}.buehne-dunkel .wortwolke .ww-kritik{fill:#f06a43}.buehne-dunkel .wortwolke .ww-gemischt{fill:#a184d6}
+
+/* Wortwolke aus dem Kern (SVG): Farben im dunklen Modus anpassen. */
+@media (prefers-color-scheme: dark) {
+  /* wortgleich mit kern::wortwolke::DUNKEL_CSS */
+  .wortwolke .ww-t1{fill:#f1f5fb}.wortwolke .ww-t2{fill:#dbe3ee}.wortwolke .ww-t3{fill:#c5d0e0}.wortwolke .ww-lob{fill:#2bb58b}.wortwolke .ww-kritik{fill:#f06a43}.wortwolke .ww-gemischt{fill:#a184d6}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

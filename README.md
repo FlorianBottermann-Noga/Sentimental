@@ -7,7 +7,7 @@ eigenen Rechner, kein Text verlässt ihn.
 Kostenlos für Privatleute, Schulen, Behörden und gemeinnützige Organisationen. Für Windows und
 Linux, auf Deutsch.
 
-![Ein Bericht: die Frage als Überschrift, die Antwort in einem Satz, daneben der Stimmungstacho](bilder/bericht.png)
+![Ein Bericht: die Frage als Überschrift, die Antwort in einem Satz, daneben der Stimmungstacho](docs/bilder/bericht.png)
 
 ## Installieren
 
@@ -28,7 +28,7 @@ curl -fsSL https://raw.githubusercontent.com/FlorianBottermann-Noga/Sentimental/
 Meldet das Terminal „curl: Befehl nicht gefunden“, nimm stattdessen diese Zeile:
 
 ```bash
-wget -qO- https://raw.githubusercontent.com/FlorianBottermann-Noga/Sentimental/main/installieren.sh | sh
+wget -nv -O- https://raw.githubusercontent.com/FlorianBottermann-Noga/Sentimental/main/installieren.sh | sh
 ```
 
 Der Befehl lädt die neueste Fassung, prüft ihre Prüfsumme und installiert sie. Wer lieber selbst
@@ -63,13 +63,13 @@ arbeitet sie ohne Internet; nur Webseiten holt sie, wenn du es möchtest.
    Hintergrund. Du kannst jederzeit anhalten und später weitermachen.
 4. **Bericht lesen und speichern,** als PDF, HTML oder Bild, zum Beispiel für einen Blogbeitrag
 
-Mehr steht im [Handbuch](HANDBUCH.md), das auch in der App steckt (Taste F1).
+Mehr steht im [Handbuch](docs/HANDBUCH.md), das auch in der App steckt (Taste F1).
 
 | Themen: was gelobt und kritisiert wird | Wortwolke |
 |---|---|
-| ![Themen als Blasen, groß nach Häufigkeit, grün bei Lob und rot bei Kritik](bilder/themen.png) | ![Wortwolke: Themen dunkel, lobende Wörter grün, kritische rot](bilder/wortwolke.png) |
+| ![Themen als Blasen, groß nach Häufigkeit, grün bei Lob und rot bei Kritik](docs/bilder/themen.png) | ![Wortwolke: Themen dunkel, lobende Wörter grün, kritische rot](docs/bilder/wortwolke.png) |
 | **Textstellen mit Belegen** | **Verlauf über die Zeit** |
-| ![Text mit eingefärbten Stellen und unterstrichenen Belegen](bilder/textstellen.png) | ![Lob und Kritik je Jahrhundert mit Spannen und einem Stichtag](bilder/zeit.png) |
+| ![Text mit eingefärbten Stellen und unterstrichenen Belegen](docs/bilder/textstellen.png) | ![Lob und Kritik je Jahrhundert mit Spannen und einem Stichtag](docs/bilder/zeit.png) |
 
 Alle Beispiele sind frei erfunden.
 
@@ -104,7 +104,7 @@ sudo apt remove sentimental
 ```
 
 Deine Analysen und die Modelle bleiben dabei auf dem Rechner. Wo sie liegen, steht im
-[Handbuch](HANDBUCH.md#deine-daten).
+[Handbuch](docs/HANDBUCH.md#deine-daten).
 
 ## Lizenz
 
@@ -119,15 +119,29 @@ Deine Analysen und die Modelle bleiben dabei auf dem Rechner. Wo sie liegen, ste
 | Unternehmen, Selbstständige, bezahlte Aufträge | nur mit vorheriger Erlaubnis |
 | Verkaufen, in ein Produkt einbauen, als Dienst anbieten | nur mit vorheriger Erlaubnis |
 
-Es gilt die [PolyForm Noncommercial License 1.0.0](LICENSE.md), auf Deutsch erklärt in
-[LIZENZ.md](LIZENZ.md). Der Quelltext ist nicht veröffentlicht. Sentimental ist deshalb keine
-„Open Source“-Software.
+Das gilt für die App und für den Quelltext. Es gilt die
+[PolyForm Noncommercial License 1.0.0](LICENSE.md), auf Deutsch erklärt in [LIZENZ.md](LIZENZ.md).
 
 **Du möchtest Sentimental kommerziell nutzen?**
 [Stell hier eine Anfrage](https://github.com/FlorianBottermann-Noga/Sentimental/issues/new?template=kommerzielle-nutzung.yml),
 bevor du anfängst.
 
+## Quelltext
+
+Der ganze Quelltext liegt hier. Jeder kann nachlesen, wie die App rechnet und dass sie keine Texte
+verschickt. **Einsehbar heißt nicht „Open Source“:** Open-Source-Lizenzen erlauben auch die
+kommerzielle Nutzung, diese Lizenz nicht. Wer den Quelltext oder Teile davon verkaufen, in ein
+Produkt einbauen oder in einem Unternehmen einsetzen will, braucht vorher eine Erlaubnis.
+
+| Thema | Datei |
+|---|---|
+| Aufbau, selbst bauen, veröffentlichen | [docs/ENTWICKELN.md](docs/ENTWICKELN.md) |
+| Konzept und Methode | [docs/KONZEPT.md](docs/KONZEPT.md) |
+| Messungen mit allen Ergebnissen, auch den schlechten | [docs/REFERENZMESSUNG.md](docs/REFERENZMESSUNG.md) |
+| Mitmachen | [CONTRIBUTING.md](CONTRIBUTING.md) |
+
 ## Fehler und Ideen
 
-Schreib ein [Issue](https://github.com/FlorianBottermann-Noga/Sentimental/issues). Issues sind
-öffentlich: Bitte keine persönlichen Daten und keine vertraulichen Texte hineinschreiben.
+Schreib ein [Issue](https://github.com/FlorianBottermann-Noga/Sentimental/issues/new/choose). Issues
+sind öffentlich: Bitte keine persönlichen Daten und keine vertraulichen Texte hineinschreiben.
+Sicherheitslücken meldest du bitte [vertraulich](SECURITY.md).

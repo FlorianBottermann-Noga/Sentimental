@@ -1,0 +1,26 @@
+[package]
+name = "sentiment-erkennung"
+description = "Eigener Prozess für Texterkennung in Bildern und gescannten PDF (Tesseract) und die Abschrift von Audio und Video (whisper.cpp)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "sentiment-erkennung"
+path = "src/main.rs"
+
+[dependencies]
+sentiment-einlesen = { path = "../einlesen" }
+serde_json.workspace = true
+num_cpus = "=1.17.0"
+# Tesseract und Leptonica werden aus den Quellen gebaut (ohne Bildbibliotheken und ohne OpenMP);
+# Bilder dekodiert die App selbst und übergibt nur Pixel.
+tesseract-rs = "=0.6.1"
+whisper-rs = { version = "=0.16.0", default-features = false }
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "gif", "webp", "tiff", "bmp"] }
+hayro = "=0.7.1"
+symphonia = { version = "=0.6.1", default-features = false, features = ["opt-simd", "mp3", "aac", "alac", "flac", "pcm", "adpcm", "vorbis", "isomp4", "mkv", "ogg", "wav", "aiff", "caf"] }
+rubato = { version = "=5.1.0", default-features = false, features = ["fft_resampler"] }

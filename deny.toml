@@ -1,0 +1,48 @@
+# Lizenz- und Herkunftsprüfung der Rust-Abhängigkeiten (cargo-deny).
+# Erlaubt sind nur Lizenzen, die jede Nutzung erlauben, auch eine kommerzielle, und kein Copyleft
+# verlangen (GPL verträgt sich nicht mit der nichtkommerziellen Lizenz der App, siehe LIZENZ.md).
+
+[graph]
+all-features = false
+
+[licenses]
+version = 2
+confidence-threshold = 0.9
+# Erlaubte, aber (noch) nicht genutzte Lizenzen sind kein Fehler.
+unused-allowed-license = "allow"
+# MPL-2.0 gilt je Datei: erlaubt, solange diese Bausteine unverändert bleiben (über Tauri:
+# cssparser, selectors, dtoa-short, option-ext). Änderungen daran müssten offengelegt werden.
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "0BSD",
+  "Unlicense",
+  "CC0-1.0",
+  "Unicode-3.0",
+  "Unicode-DFS-2016",
+  "BSL-1.0",
+  "MPL-2.0",
+  "CDLA-Permissive-2.0",
+]
+# Die eigenen Pakete stehen unter PolyForm Noncommercial und liegen nicht auf crates.io.
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+
+[advisories]
+version = 2
+yanked = "warn"

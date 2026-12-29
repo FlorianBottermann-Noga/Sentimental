@@ -1,0 +1,15 @@
+# Bauergebnisse
+/target/
+/target-*/
+/dist/
+/node_modules/
+src-tauri/gen/
+
+# Lokale Dateien
+.DS_Store
+*.log
+.env
+.env.*
+
+# Hilfsprozesse zum Bündeln (werkzeuge/prozesse-bereitstellen.mjs)
+src-tauri/binaries/

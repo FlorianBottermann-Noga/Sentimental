@@ -1,0 +1,92 @@
+{
+  "verfahren": "sprachmodell:7485fe6f11af:3",
+  "datensatz": "GermEval 2017",
+  "textsorte": "Tweets und Beiträge aus sozialen Medien über die Deutsche Bahn",
+  "urheber": "Michael Wojatzki, Eugen Ruppert, Sarah Holschneider, Torsten Zesch, Chris Biemann",
+  "lizenz": "CC BY 4.0",
+  "adresse": "https://ltdata1.informatik.uni-hamburg.de/germeval2017/",
+  "dateien": [
+    {
+      "name": "test_syn-2017-09-15.tsv",
+      "sha256": "92d7f60a1395005479aabcb6295a3b0c80f4779380f4bc2a9c6485f8588a1402"
+    },
+    {
+      "name": "test_dia-2017-09-15.tsv",
+      "sha256": "353a0643c72d0b9c8cbd01c9d81567aa01a0c63a8b83023541127ac6015c7b98"
+    },
+    {
+      "name": "dev-2017-09-15.tsv",
+      "sha256": "2441f78f79af4a1e4dcda0375d8e2ad47b74902a8106070f3ad278b585f2ae39"
+    }
+  ],
+  "auswahl": "Ausgewählt wurden aus den Test- und Entwicklungsdaten Texte, die der Datensatz als relevant für die Deutsche Bahn führt und die die App als einen einzigen Abschnitt liest, ohne doppelte; daraus zufällig mit festem Startwert 100 positive, 100 neutrale und 100 negative.",
+  "einordnung": "GermEval bewertet, wie ein Text zur Deutschen Bahn steht, und zählt dabei auch sachliche Meldungen als positiv oder negativ; die App zählt nur ausdrückliche Wertungen. Deshalb dient diese Messung dem Vergleich und entscheidet nicht, ob das Modell belastbar ist.",
+  "gemessenAm": "2026-12-20",
+  "verwechslung": [
+    {
+      "klasse": "positiv",
+      "gesagt": {
+        "positiv": 35,
+        "neutral": 51,
+        "negativ": 9,
+        "gemischt": 4,
+        "nicht_beurteilbar": 1
+      }
+    },
+    {
+      "klasse": "neutral",
+      "gesagt": {
+        "positiv": 13,
+        "neutral": 63,
+        "negativ": 21,
+        "gemischt": 1,
+        "nicht_beurteilbar": 2
+      }
+    },
+    {
+      "klasse": "negativ",
+      "gesagt": {
+        "positiv": 5,
+        "neutral": 30,
+        "negativ": 62,
+        "gemischt": 2,
+        "nicht_beurteilbar": 1
+      }
+    }
+  ],
+  "guete": {
+    "anzahl": 300,
+    "makroF1": 0.5399143719418551,
+    "makroF1Unten": 0.483175207386734,
+    "makroF1Oben": 0.5946063843348154,
+    "genauigkeit": 0.5333333333333333,
+    "genauigkeitUnten": 0.4768149075854061,
+    "genauigkeitOben": 0.5890088943329576,
+    "jeKlasse": [
+      {
+        "klasse": "positiv",
+        "anzahl": 100,
+        "gesagt": 53,
+        "praezision": 0.660377358490566,
+        "trefferquote": 0.35,
+        "f1": 0.45751633986928103
+      },
+      {
+        "klasse": "neutral",
+        "anzahl": 100,
+        "gesagt": 144,
+        "praezision": 0.4375,
+        "trefferquote": 0.63,
+        "f1": 0.5163934426229508
+      },
+      {
+        "klasse": "negativ",
+        "anzahl": 100,
+        "gesagt": 92,
+        "praezision": 0.6739130434782609,
+        "trefferquote": 0.62,
+        "f1": 0.6458333333333334
+      }
+    ]
+  }
+}

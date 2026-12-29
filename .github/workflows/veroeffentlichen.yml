@@ -1,0 +1,76 @@
+# Ein Knopf: prüft, baut und veröffentlicht die Fassung, die auf `main` steht. Nur der Rechteinhaber
+# startet ihn. Vorher: Fassung erhöhen und docs/NEUES.md anpassen (docs/ENTWICKELN.md).
+#
+# Die Rechte vergibt GitHub nur für diesen Lauf (GITHUB_TOKEN). Ein eigener Zugangsschlüssel ist nicht
+# nötig, und nur der letzte Schritt darf schreiben.
+name: Veröffentlichen
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: veroeffentlichen
+
+jobs:
+  vorab:
+    name: Darf diese Fassung hinaus?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      marke: ${{ steps.fassung.outputs.marke }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: fassung
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIVAT: ${{ github.event.repository.private }}
+        run: |
+          marke="v$(node -p 'require("./src-tauri/tauri.conf.json").version')"
+          if [ "$PRIVAT" != false ]; then
+            echo "::error::Das Repository ist noch privat. Die Installationsbefehle finden die Pakete erst, wenn es öffentlich ist."; exit 1
+          fi
+          if [ "$GITHUB_REF" != refs/heads/main ]; then echo "::error::Veröffentlicht wird nur von main."; exit 1; fi
+          if gh release view "$marke" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::error::$marke ist schon veröffentlicht. Erhöhe zuerst die Fassung."; exit 1
+          fi
+          echo "marke=$marke" >> "$GITHUB_OUTPUT"
+
+  pruefen:
+    name: Prüfen
+    needs: vorab
+    uses: ./.github/workflows/pruefen.yml
+
+  bauen:
+    name: Bauen
+    needs: vorab
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/bauen.yml
+
+  veroeffentlichen:
+    name: Pakete veröffentlichen
+    needs: [vorab, pruefen, bauen]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Geprüfte Pakete als Veröffentlichung anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MARKE: ${{ needs.vorab.outputs.marke }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Pakete --dir pakete
+          (cd pakete && sha256sum --check SHA256SUMS)
+          gh release create "$MARKE" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Sentimental ${MARKE#v}" --notes-file docs/NEUES.md pakete/*

@@ -1,0 +1,172 @@
+# Baut die Pakete für Windows und Linux und prüft die Installationsbefehle mit genau diesen Paketen:
+# unter Windows, auf mehreren Linux-Systemen und mit einem Start der App. Von Hand starten; der Ablauf
+# „Veröffentlichen“ nutzt ihn ebenfalls. Veröffentlicht wird hier nichts.
+name: Bauen
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  bauen:
+    name: Paket ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-22.04
+            pakete: deb,rpm
+          - name: Windows
+            os: windows-latest
+            pakete: nsis
+    runs-on: ${{ matrix.os }}
+    # Unter Windows dauert der Bau 45 bis 60 Minuten.
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Systempakete für Tauri
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libssl-dev patchelf
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Hilfsprozesse bauen (llama.cpp, Tesseract, whisper.cpp)
+        run: node werkzeuge/prozesse-bereitstellen.mjs
+      - name: App und Pakete bauen
+        run: npx tauri build --bundles ${{ matrix.pakete }} --config src-tauri/tauri.prozesse.json
+      - name: Feste Namen für die Installationsbefehle
+        shell: bash
+        run: |
+          mkdir pakete
+          if [ "$RUNNER_OS" = Linux ]; then
+            cp target/release/bundle/deb/*.deb pakete/Sentimental-Linux.deb
+            cp target/release/bundle/rpm/*.rpm pakete/Sentimental-Linux.rpm
+          else
+            cp target/release/bundle/nsis/*-setup.exe pakete/Sentimental-Windows.exe
+          fi
+          ls -l pakete
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Sentimental-${{ matrix.name }}
+          path: pakete/
+          if-no-files-found: error
+          retention-days: 14
+
+  pakete:
+    name: Pakete mit Prüfsummen
+    needs: bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Zusammenstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir pakete
+          for name in Linux Windows; do
+            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "Sentimental-$name" --dir pakete
+          done
+          soll=$(node -p 'require("./src-tauri/tauri.conf.json").version')
+          ist=$(dpkg-deb -f pakete/Sentimental-Linux.deb Version)
+          if [ "$ist" != "$soll" ]; then echo "::error::Das Paket hat Fassung $ist statt $soll."; exit 1; fi
+          (cd pakete && sha256sum Sentimental-* | tee SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Pakete
+          path: pakete/
+          if-no-files-found: error
+          retention-days: 3
+
+  windows:
+    name: Installationsbefehl unter Windows
+    needs: pakete
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pakete holen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download $env:GITHUB_RUN_ID --repo $env:GITHUB_REPOSITORY --name Pakete --dir pakete
+      - name: Installieren, starten, aktualisieren, entfernen
+        shell: powershell
+        run: |
+          $server = Start-Process node -ArgumentList 'werkzeuge/installation/server.mjs', '.', 'pakete' -PassThru -NoNewWindow
+          curl.exe -fsS -o NUL --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:8123/installieren.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Der Testserver antwortet nicht' }
+          & powershell -NoProfile -ExecutionPolicy Bypass -File werkzeuge/installation/pruefen-windows.ps1
+          $code = $LASTEXITCODE
+          Stop-Process -Id $server.Id
+          exit $code
+
+  linux:
+    name: Installationsbefehl unter ${{ matrix.system }}
+    needs: pakete
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ["ubuntu:22.04", "ubuntu:24.04", "debian:12", "debian:13", "linuxmintd/mint22-amd64", "fedora:latest", "opensuse/tumbleweed"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pakete holen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Pakete --dir pakete
+      - name: Installieren und aktualisieren
+        env:
+          SYSTEM: ${{ matrix.system }}
+        run: |
+          node werkzeuge/installation/server.mjs . pakete &
+          curl -fsS -o /dev/null --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:8123/installieren.sh
+          docker run --rm --network host -v "$PWD/werkzeuge/installation:/pruefen:ro" "$SYSTEM" sh /pruefen/pruefen-linux.sh
+
+  linux-start:
+    name: Mit sudo installieren und starten (Ubuntu)
+    needs: pakete
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pakete holen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Pakete --dir pakete
+      - name: Installieren wie im README, dann starten und entfernen
+        run: |
+          node werkzeuge/installation/server.mjs . pakete &
+          curl -fsS -o /dev/null --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:8123/installieren.sh
+          wget -nv -O- http://127.0.0.1:8123/installieren.sh | SENTIMENTAL_QUELLE=http://127.0.0.1:8123/download sh
+          sudo apt-get install -y -qq xvfb > /dev/null
+          code=0; timeout 15 xvfb-run -a sentimental || code=$?
+          # 124: Die App lief noch, als die Zeit um war.
+          if [ "$code" != 124 ]; then echo "::error::Die App hat sich beendet (Code $code)"; exit 1; fi
+          sudo apt-get remove -y sentimental
+          ! command -v sentimental

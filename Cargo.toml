@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = ["datum", "kern", "einlesen", "pdf", "sprachmodell", "erkennung", "src-tauri"]
+
+[workspace.package]
+version = "0.14.1"
+edition = "2021"
+rust-version = "1.92"
+license = "PolyForm-Noncommercial-1.0.0"
+authors = ["Florian Bottermann-Noga"]
+publish = false
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+hex = "0.4"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde", "std"] }
+ttf-parser = { version = "0.25", default-features = false, features = ["std", "opentype-layout"] }
+rust-stemmers = "1.2"

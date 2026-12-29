@@ -1,0 +1,30 @@
+{
+  "name": "sentimental",
+  "private": true,
+  "version": "0.14.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "tauri": "tauri",
+    "lizenzen": "node werkzeuge/lizenzen-pruefen.mjs",
+    "hinweise": "node werkzeuge/hinweise/hinweise.mjs",
+    "schutz": "node werkzeuge/schutz-pruefen.mjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/plugin-dialog": "2.9.0",
+    "d3": "7.9.2"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@tauri-apps/cli": "2.13.1",
+    "@tsconfig/svelte": "5.0.9",
+    "@types/d3": "7.4.3",
+    "svelte": "5.61.1",
+    "svelte-check": "4.8.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.3"
+  }
+}

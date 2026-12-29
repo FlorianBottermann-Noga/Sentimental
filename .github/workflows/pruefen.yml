@@ -1,0 +1,123 @@
+# Prüfungen für jeden Push auf main und jeden Pull Request; für andere Branches von Hand starten.
+# Der Ablauf „Veröffentlichen“ nutzt sie ebenfalls.
+name: Prüfen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Mit Ablaufnamen: „Veröffentlichen“ und ein Push auf main sollen sich nicht gegenseitig abbrechen.
+  group: pruefen-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_DENY_VERSION: 0.22.3
+
+jobs:
+  schutz:
+    name: Keine persönlichen Angaben, keine Schlüssel
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Mit Verlauf: Auch Commit-Texte und Adressen werden geprüft.
+          fetch-depth: 0
+      - run: node werkzeuge/schutz-pruefen.mjs
+
+  oberflaeche:
+    name: Oberfläche und npm-Lizenzen
+    runs-on: ubuntu-24.04
+    # Die Lizenzhinweise lesen die Rust-Crates (`cargo metadata` lädt sie beim ersten Mal).
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lizenzen der npm-Pakete
+        run: npm run lizenzen
+      - name: Typen und Svelte
+        run: npm run check
+      - name: Bauen, mit Lizenzhinweisen aller Bausteine
+        run: npm run build
+      - name: Lizenzhinweise zusammenfassen
+        run: npm run hinweise
+
+  oberflaeche-windows:
+    # Windows unterscheidet Groß- und Kleinschreibung in Dateinamen nicht; das fällt nur hier auf.
+    name: Oberfläche unter Windows
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+  rust:
+    name: Rust (Format, Clippy, Tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      # Ohne Debug-Informationen: Mit llama.cpp und Typst reicht sonst der Platz auf dem
+      # CI-Rechner nicht. Fehlermeldungen und Tests sind davon nicht betroffen.
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - name: Platz schaffen (vorinstallierte Android- und .NET-Werkzeuge entfernen)
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc && df -h /
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Systempakete für Tauri
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libssl-dev patchelf
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          rustup default stable
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Oberfläche bauen (Tauri bettet sie ein)
+        run: npm ci && npm run build
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Tests
+        run: cargo test --workspace --locked
+
+  lizenzen-rust:
+    name: Lizenzen und Herkunft der Rust-Pakete
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: cargo-deny
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo install --locked "cargo-deny@${CARGO_DENY_VERSION}"
+          cargo deny --locked check licenses bans sources

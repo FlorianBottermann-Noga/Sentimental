@@ -1,0 +1,7 @@
+haupt: 231 Tweets (77 je Klasse)
+Verfahren                    Abdeckung   Trefferquote                   95 %  je Klasse (Treffer/Urteile)
+V1-gemma                         98.7 %         67.5 %       61.2 –  73.3 %  positiv 59/75, neutral 29/76, negativ 66/77
+V2-gemma                         89.6 %         70.5 %       64.0 –  76.3 %  positiv 53/67, neutral 27/67, negativ 66/73
+V1-qwen                          98.3 %         71.8 %       65.6 –  77.3 %  positiv 49/75, neutral 58/75, negativ 56/77
+V3-gemma+qwen                    61.5 %         83.1 %       76.1 –  88.4 %  positiv 41/50, neutral 26/38, negativ 51/54
+V4-gemma+qwen                    88.7 %         79.0 %       72.9 –  84.0 %  positiv 57/70, neutral 39/62, negativ 66/73

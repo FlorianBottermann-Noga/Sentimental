@@ -1,0 +1,12 @@
+[package]
+name = "sentiment-datum"
+description = "Datumsangaben von Sentimental: Tag, Monat oder Jahr genau, lesen und deutsch schreiben."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+chrono.workspace = true

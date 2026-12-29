@@ -1,0 +1,367 @@
+{
+  "verfahren": "sorgfalt:3eca3b8f6d7b+f4ffe03c9139:3:1",
+  "datensatz": "PotTS (Konsens)",
+  "textsorte": "Tweets aus Alltag und Politik von 2013",
+  "urheber": "Uladzimir Sidarenka",
+  "lizenz": "MIT",
+  "adresse": "https://github.com/WladimirSidorenko/PotTS/tree/b34e1d5238269cb25384687e038ab2aeffd190b2",
+  "dateien": [
+    {
+      "name": "corpus/basedata/7.addition.words.xml",
+      "sha256": "e344e1fe5c3b43e3477444b1cc7e419cabe655c1a3494605f880a08d76e18b4d"
+    },
+    {
+      "name": "corpus/source/7.addition.xml",
+      "sha256": "d2e640a7db61d93a3b5857cecb1ea107a615fb4388e68ad9cb4f22a2cfe85eaa"
+    },
+    {
+      "name": "corpus/annotator-1/markables/7.addition_sentiment_level.xml",
+      "sha256": "f096373dae015b93b84536303f970ed568bebaf88c96caebc5e35b73b6497932"
+    },
+    {
+      "name": "corpus/annotator-2/markables/7.addition_sentiment_level.xml",
+      "sha256": "5423487d672c7f0e91b5f0eb2ee5d5387d511f29538aac081053c099cf08f1ff"
+    },
+    {
+      "name": "corpus/basedata/7.federal_election.words.xml",
+      "sha256": "a5e5f452204bb5ee7db019210063780acd4b2c16afeefdcf77bd51c0eeb507b0"
+    },
+    {
+      "name": "corpus/source/7.federal_election.xml",
+      "sha256": "2676106a50cc9b8506daa5a71ec9254f65a8d0c61a0e1e4e5b8da447edbab437"
+    },
+    {
+      "name": "corpus/annotator-1/markables/7.federal_election_sentiment_level.xml",
+      "sha256": "6369c55fe30c4dd753a28a2fa02fa0e9a1952fb1817dcfcb39bbeb49eeb2977b"
+    },
+    {
+      "name": "corpus/annotator-2/markables/7.federal_election_sentiment_level.xml",
+      "sha256": "e80789f3aa4db7247d8f754602ae4a1449ebce2b88196226aba662c1067f7dbc"
+    },
+    {
+      "name": "corpus/basedata/7.federal_election_addition.words.xml",
+      "sha256": "513ed82b8134a5c27edb1ec70c0d1e5f960adc57ee408570613390095af9ab07"
+    },
+    {
+      "name": "corpus/source/7.federal_election_addition.xml",
+      "sha256": "4cac601a39c6b13d776dd6a703809d3dc4c2483bef3b75d916f1cb55211bef39"
+    },
+    {
+      "name": "corpus/annotator-1/markables/7.federal_election_addition_sentiment_level.xml",
+      "sha256": "eabe7b818cdf8a344bebf4ee4113d94a8e091f931c501b6d01269b9cea1d7262"
+    },
+    {
+      "name": "corpus/annotator-2/markables/7.federal_election_addition_sentiment_level.xml",
+      "sha256": "c920ef15c2de575da84317d207471352cd7993c8b09b26a81b01f3547eab8770"
+    },
+    {
+      "name": "corpus/basedata/7.general.words.xml",
+      "sha256": "92a652d43098fb1aef6ff827ae5dd3eefff218ee90ef88de5d6ec60aee7c9346"
+    },
+    {
+      "name": "corpus/source/7.general.xml",
+      "sha256": "c165aa1b1b0bf3daf07f5831b9509cc4299e46e457602153d4a4a8de3949c8ef"
+    },
+    {
+      "name": "corpus/annotator-1/markables/7.general_sentiment_level.xml",
+      "sha256": "98c08358579a1131e797bfc8db36ace027b475ce28b7005f6540aa25ba2f6b7a"
+    },
+    {
+      "name": "corpus/annotator-2/markables/7.general_sentiment_level.xml",
+      "sha256": "d1900c730663a5dd25d0ef8bb73acba78f8933950ea2467050344cffda6204c6"
+    },
+    {
+      "name": "corpus/basedata/7.politics.words.xml",
+      "sha256": "9209f20ad9e96023bfa013ec070384a2a217f3d322afd61bda4432838ba81462"
+    },
+    {
+      "name": "corpus/source/7.politics.xml",
+      "sha256": "e15304379866cf08ab8b41231a350e8d3a5f20621d237ebea652e7308615e1dd"
+    },
+    {
+      "name": "corpus/annotator-1/markables/7.politics_sentiment_level.xml",
+      "sha256": "89c29d5cf56557952270ca2136b9b19b0bc06703b48b439ebb0f0c09a54baa7e"
+    },
+    {
+      "name": "corpus/annotator-2/markables/7.politics_sentiment_level.xml",
+      "sha256": "2f324f484c53ab16051643263b2974dcd6c550eefe0f3f435b49265db2b135f3"
+    },
+    {
+      "name": "corpus/basedata/7.pope_election.words.xml",
+      "sha256": "db1d5568757098a9870140834c235f60d503be23e6ec8f9757c9998ef836ddd9"
+    },
+    {
+      "name": "corpus/source/7.pope_election.xml",
+      "sha256": "a26630ab096d7b83cb8f80de7583964088096fc009930e6a565fb55720aa3f6c"
+    },
+    {
+      "name": "corpus/annotator-1/markables/7.pope_election_sentiment_level.xml",
+      "sha256": "295cb60953a3e83c70feaed7f23992c92dfd2f4bd1f577b76df2951520615ac7"
+    },
+    {
+      "name": "corpus/annotator-2/markables/7.pope_election_sentiment_level.xml",
+      "sha256": "bd7deca6fd4e70414cd4305788e758e8b52a0b956b4291db42adbca6e358c7b8"
+    },
+    {
+      "name": "corpus/basedata/8.addition.words.xml",
+      "sha256": "ea7d9c940d53d50f1216584c3065e34f52a8387ccb2cf1393b01ed5d7bc0fe7d"
+    },
+    {
+      "name": "corpus/source/8.addition.xml",
+      "sha256": "a7e8a3f8ce8704b8b3b8194585730b5cd15ec1fa10e300d8c58daa8373c7a280"
+    },
+    {
+      "name": "corpus/annotator-1/markables/8.addition_sentiment_level.xml",
+      "sha256": "fc93e3b6058df3fa5812534b61755bb1a6b499c4d0d88010e8d42e6fc71f0b60"
+    },
+    {
+      "name": "corpus/annotator-2/markables/8.addition_sentiment_level.xml",
+      "sha256": "6b99a242bbe46aed3fafdd4f202b10b483ef3b39e4a524e096e9bc898595a74c"
+    },
+    {
+      "name": "corpus/basedata/8.federal_election.words.xml",
+      "sha256": "d933fd057348ec3e29c738bddb8a2176811fe074e84f3123672edd7f446ff6bc"
+    },
+    {
+      "name": "corpus/source/8.federal_election.xml",
+      "sha256": "1fa7a0965b16bbfcd6748d2e2d2a7bd2b6aa6fb116a92d90b0282e52ac7e488b"
+    },
+    {
+      "name": "corpus/annotator-1/markables/8.federal_election_sentiment_level.xml",
+      "sha256": "2a999f2ba85af17dc0ec6c26c76dea7f71f931e3e105034f396f7c31922c1fdd"
+    },
+    {
+      "name": "corpus/annotator-2/markables/8.federal_election_sentiment_level.xml",
+      "sha256": "1b9e95ae4d2699c9ad365f3ae4040bbcfc468ba8d8caaa33884c08dd4ad0f13a"
+    },
+    {
+      "name": "corpus/basedata/8.federal_election_addition.words.xml",
+      "sha256": "b00dd1ea6cb06f520049dcc00f615ba03e8b4423b562b066b262ebe7edf23c1c"
+    },
+    {
+      "name": "corpus/source/8.federal_election_addition.xml",
+      "sha256": "f61697894b8e07f7a7eb142caece6d90aed151080e683b66656cafcb93429b88"
+    },
+    {
+      "name": "corpus/annotator-1/markables/8.federal_election_addition_sentiment_level.xml",
+      "sha256": "3ac21fa5b03ee7f25557c39a29e3a5dc9e1380258f53ce0df31709ccc6c8aadd"
+    },
+    {
+      "name": "corpus/annotator-2/markables/8.federal_election_addition_sentiment_level.xml",
+      "sha256": "b7b7cf819b58e24159fbc64e5ac9adda37648942684125dd5539541eae54825a"
+    },
+    {
+      "name": "corpus/basedata/8.general.words.xml",
+      "sha256": "21b3e8d7737b22cd1346d1fb0be618cf6d6e1ec6a67d3d9daf8d239ee552eb73"
+    },
+    {
+      "name": "corpus/source/8.general.xml",
+      "sha256": "22eb594b71cf656b782e5bb77a1aa72f2f857912949f0a32d501d39b27f13e56"
+    },
+    {
+      "name": "corpus/annotator-1/markables/8.general_sentiment_level.xml",
+      "sha256": "dfc8ba49c1fe73cf84ce91297d45ef2a9bf10e0a1c1b2721f6278b860147ab0a"
+    },
+    {
+      "name": "corpus/annotator-2/markables/8.general_sentiment_level.xml",
+      "sha256": "ebb102046136628a213007f4861e07a3fbb25a53213d745ea4a774b3ba92adbe"
+    },
+    {
+      "name": "corpus/basedata/8.politics.words.xml",
+      "sha256": "0b697f00a13b0ea2057a7a8726c2b8ff4873b3ef5ffb7220d08c60491ac89c71"
+    },
+    {
+      "name": "corpus/source/8.politics.xml",
+      "sha256": "e2b039a0f8dbb3c9489512bb1bff4f2be6693198f733058225bd24082c91a184"
+    },
+    {
+      "name": "corpus/annotator-1/markables/8.politics_sentiment_level.xml",
+      "sha256": "dac539840728e728c5a1a36cbf0e66474bc618256cb122e8fcee04c959fdf4b6"
+    },
+    {
+      "name": "corpus/annotator-2/markables/8.politics_sentiment_level.xml",
+      "sha256": "6a60dca633721b923bafaf05cc0949cd8808e062c42aefbc6c1cdc464c25e8c0"
+    },
+    {
+      "name": "corpus/basedata/8.pope_election.words.xml",
+      "sha256": "0f8c13555ab23bfe5b887215092f8d07696f412618c165810aac948bc55f754c"
+    },
+    {
+      "name": "corpus/source/8.pope_election.xml",
+      "sha256": "9b1f072fcd908508b2eb5fa8d0155c77450f56055532dad14d7a4e619dcc680e"
+    },
+    {
+      "name": "corpus/annotator-1/markables/8.pope_election_sentiment_level.xml",
+      "sha256": "9a44accafec8cff9a73a550f284838616b20d897e00f9e943d0a874feff28bcf"
+    },
+    {
+      "name": "corpus/annotator-2/markables/8.pope_election_sentiment_level.xml",
+      "sha256": "ea539de6bba92278878f5e2bc6e5a895005e77cdf249d0a8bcd7ce4ecbbf6168"
+    },
+    {
+      "name": "corpus/basedata/9.addition.words.xml",
+      "sha256": "0de06d3cb99c3cd792c90a24e59e3d53aeefff6271ff4750eda0f3162791d3dc"
+    },
+    {
+      "name": "corpus/source/9.addition.xml",
+      "sha256": "7f4c50bf835c7bf19eb6c06f56ca26821feb0a73c00e0a501090d264d7ab96b5"
+    },
+    {
+      "name": "corpus/annotator-1/markables/9.addition_sentiment_level.xml",
+      "sha256": "6543d3ed4036c416f1e40e6aa83ed777647c946372fb95c74abb64d6e12437c8"
+    },
+    {
+      "name": "corpus/annotator-2/markables/9.addition_sentiment_level.xml",
+      "sha256": "8ab760db309f0412fb312bcced2b11f2a0600252de47dd8dcd6e7eb05c3f1c18"
+    },
+    {
+      "name": "corpus/basedata/9.federal_election.words.xml",
+      "sha256": "85c0097abb96effe42d950af85a13dd11245bec23cd86eaea9f3f0c08b276c69"
+    },
+    {
+      "name": "corpus/source/9.federal_election.xml",
+      "sha256": "2d509f96164647e95ec0704245f15fa18636d5fb8416a7d6199d718391f3b70e"
+    },
+    {
+      "name": "corpus/annotator-1/markables/9.federal_election_sentiment_level.xml",
+      "sha256": "1292200b38a8640cf0ecd82edee3247382a1fd2070e7eede0beb76d9b473f19a"
+    },
+    {
+      "name": "corpus/annotator-2/markables/9.federal_election_sentiment_level.xml",
+      "sha256": "8b31b3cc81483e4fd14037a94bf76beb933ce54d526acc9c2a78218342f702cb"
+    },
+    {
+      "name": "corpus/basedata/9.federal_election_addition.words.xml",
+      "sha256": "6b1a73bfa62e21d09333cf85e5e8eee4f9fe26bfa3158fdb1837629cd0be79f1"
+    },
+    {
+      "name": "corpus/source/9.federal_election_addition.xml",
+      "sha256": "86c4e5bb25f9f8f5e6bf4fa8dcf6ed12438bb5372ab4721fcd11dacdb98c377a"
+    },
+    {
+      "name": "corpus/annotator-1/markables/9.federal_election_addition_sentiment_level.xml",
+      "sha256": "43ce22a5a36d9f1c863ea124b764c0e520f2b444b59a09de87c5d6bf1a4142b5"
+    },
+    {
+      "name": "corpus/annotator-2/markables/9.federal_election_addition_sentiment_level.xml",
+      "sha256": "5be2faae7fb9acbfc6132a5182e181dd4d5ae20bed7814e831e82ad24e767192"
+    },
+    {
+      "name": "corpus/basedata/9.general.words.xml",
+      "sha256": "12b437131a8be2b2d6de4278e6cdb19b37491957d47e104cac14129efc4d2933"
+    },
+    {
+      "name": "corpus/source/9.general.xml",
+      "sha256": "37674d5c6919f7f203deba115318b5a2805a5821644d97f864f72a8c26fca7d6"
+    },
+    {
+      "name": "corpus/annotator-1/markables/9.general_sentiment_level.xml",
+      "sha256": "195b3aae7ada26fc83379a681de87856038a039a21cdd40a8294c54f6a111087"
+    },
+    {
+      "name": "corpus/annotator-2/markables/9.general_sentiment_level.xml",
+      "sha256": "03ea6aa09bcabb7fc3bdef650dfbb4360035dc7e14045049864cbee2ec57a298"
+    },
+    {
+      "name": "corpus/basedata/9.politics.words.xml",
+      "sha256": "41434bae6c291c3d498df59679e79dbcb81ac6a025541f55f01cd77424c315a9"
+    },
+    {
+      "name": "corpus/source/9.politics.xml",
+      "sha256": "094c37d48ff4d7e165590f9ce952a0342d7297dfc03e5ecd86622d8f4bf3b230"
+    },
+    {
+      "name": "corpus/annotator-1/markables/9.politics_sentiment_level.xml",
+      "sha256": "57b893df5a39d683cdb9bc7c093efc1e4a673173171c4461d6ff1dcfc18f2cb6"
+    },
+    {
+      "name": "corpus/annotator-2/markables/9.politics_sentiment_level.xml",
+      "sha256": "2bebf48e55b86bb21c73f313a25efec01ea042992df4e75c1399a12e843a2ffd"
+    },
+    {
+      "name": "corpus/basedata/9.pope_election.words.xml",
+      "sha256": "24c13eec03df01cc9dec395756c84b9904a7601f4c533d7d894de45633c1f03f"
+    },
+    {
+      "name": "corpus/source/9.pope_election.xml",
+      "sha256": "0956ef94c20b3fe20f9de38b8f8e9b26e687e17b37a8d6f60595a9bb7552753e"
+    },
+    {
+      "name": "corpus/annotator-1/markables/9.pope_election_sentiment_level.xml",
+      "sha256": "a3e9efaef27de8f293d5d133cb97d2be80ab59b1ef858d59cd190ef8ade7e4e9"
+    },
+    {
+      "name": "corpus/annotator-2/markables/9.pope_election_sentiment_level.xml",
+      "sha256": "cfdee211fa0f3685ae2157fdd7586ce7455d0e0b5da5e62009c30a39601b7854"
+    }
+  ],
+  "auswahl": "Nur Tweets, bei denen zwei Fachleute unabhängig voneinander zur selben Klasse kamen (keine markierte Meinung: neutral; nur positive oder nur negative Meinungen: positiv oder negativ; Tweets mit ironischen Meinungen oder Vergleichen fallen weg), aus den Entwicklungs- und Testdaten, als ganze Tweets und ohne doppelte. Daraus wurden zufällig mit festem Startwert je 77 positive, neutrale und negative gezogen, getrennt von den Tweets der Vorprüfung, in der das Verfahren ausgewählt wurde.",
+  "einordnung": "Verfahren, Stichprobe und alle Schwellen standen vor der Messung fest. Gezählt werden nur klare Fälle, über die sich Menschen einig sind; bei strittigeren Texten trifft das Verfahren vermutlich seltener.",
+  "gemessenAm": "2026-12-24",
+  "verwechslung": [
+    {
+      "klasse": "positiv",
+      "gesagt": {
+        "positiv": 57,
+        "neutral": 1,
+        "negativ": 9,
+        "gemischt": 3,
+        "nicht_beurteilbar": 7
+      }
+    },
+    {
+      "klasse": "neutral",
+      "gesagt": {
+        "positiv": 10,
+        "neutral": 39,
+        "negativ": 13,
+        "nicht_beurteilbar": 15
+      }
+    },
+    {
+      "klasse": "negativ",
+      "gesagt": {
+        "neutral": 6,
+        "negativ": 66,
+        "gemischt": 1,
+        "nicht_beurteilbar": 4
+      }
+    }
+  ],
+  "guete": {
+    "anzahl": 205,
+    "makroF1": 0.7914049289803019,
+    "makroF1Unten": 0.7283689283689284,
+    "makroF1Oben": 0.844800825821674,
+    "genauigkeit": 0.7902439024390244,
+    "genauigkeitUnten": 0.7294300122416061,
+    "genauigkeitOben": 0.84038021927076,
+    "jeKlasse": [
+      {
+        "klasse": "positiv",
+        "anzahl": 70,
+        "gesagt": 67,
+        "praezision": 0.8507462686567164,
+        "trefferquote": 0.8142857142857143,
+        "f1": 0.8321167883211679
+      },
+      {
+        "klasse": "neutral",
+        "anzahl": 62,
+        "gesagt": 46,
+        "praezision": 0.8478260869565217,
+        "trefferquote": 0.6290322580645161,
+        "f1": 0.7222222222222222
+      },
+      {
+        "klasse": "negativ",
+        "anzahl": 73,
+        "gesagt": 88,
+        "praezision": 0.75,
+        "trefferquote": 0.9041095890410958,
+        "f1": 0.8198757763975155
+      }
+    ]
+  },
+  "ohneStrittige": true
+}

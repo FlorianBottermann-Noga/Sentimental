@@ -1,0 +1,12 @@
+# Neue Fassungen der GitHub-Aktionen einmal im Monat, gesammelt in einem Pull Request. Für npm und
+# Cargo gibt es nur Pull Requests zu Sicherheitslücken („Dependabot security updates“ in den
+# Einstellungen): Neue Fassungen von llama.cpp oder Typst können Ergebnisse und Berichte verändern.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      aktionen:
+        patterns: ["*"]
