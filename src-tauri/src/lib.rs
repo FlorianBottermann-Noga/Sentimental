@@ -10,6 +10,7 @@ mod sprachmodell;
 mod stimmungscheck;
 #[cfg(all(test, unix))]
 mod testskript;
+mod zusammenfassung;
 
 use ablage::{Ablage, Ordner, Seitenleiste};
 use erkennung::{AbschriftStand, Erkennung, Vorgang};
@@ -536,9 +537,32 @@ fn schrittmelder(app: &AppHandle, id: &str) -> sorgfalt::Melder {
     })
 }
 
-/// Analysiert das Projekt mit dem aktiven Verfahren. Bewertungen einer früheren Analyse mit
-/// demselben Verfahren werden übernommen, im Sorgfaltsmodus auch die Antworten eines
-/// abgebrochenen Laufs (Zwischenspeicher); der Fortschritt kommt als Ereignis.
+/// Schreibt die Zusammenfassung der Quellen von `p`, sichert sie im Projekt und meldet sie der
+/// Oberfläche (Ereignis `analyse-zusammenfassung` mit der Kennung): Zu lesen gibt es sie, lange
+/// bevor die Auswertung fertig ist. Zurück kommt, wie viele Sekunden sie im gemessenen Tempo
+/// gebraucht hat. Lässt sich nichts Belegtes schreiben, bleibt das Projekt, wie es ist.
+fn worum_schreiben(app: &AppHandle, ablage: &Ablage, p: &mut Projekt, mut z: zusammenfassung::Zusammenfasser) -> Result<f64, Abbruch> {
+    let modelle = app.state::<Modelle>();
+    let fertig = sentiment_kern::zusammenfassung::zusammenfassen(p, &mut z)?;
+    let sekunden = z.beenden();
+    if let Some(fertig) = fertig {
+        p.zusammenfassung = Some(fertig.clone());
+        ablage
+            .aendern(&p.id, |x| {
+                x.zusammenfassung = Some(fertig);
+                Ok(())
+            })
+            .map_err(Abbruch::Fehler)?;
+        let _ = app.emit("analyse-zusammenfassung", &p.id);
+    }
+    let _ = std::fs::remove_file(modelle.worum_speicher(&p.id));
+    Ok(sekunden)
+}
+
+/// Analysiert das Projekt mit dem aktiven Verfahren: Fehlt die Zusammenfassung der Quellen, wird
+/// sie zuerst geschrieben, danach jede Textstelle bewertet. Bewertungen einer früheren Analyse mit
+/// demselben Verfahren werden übernommen, ebenso die Antworten eines abgebrochenen Laufs
+/// (Zwischenspeicher); der Fortschritt kommt als Ereignis.
 #[tauri::command]
 async fn analysieren(app: AppHandle, ablage: State<'_, Ablage>, modelle: State<'_, Modelle>, id: String) -> Ergebnis<Projekt> {
     // Erst anmelden, dann laden: Danach ändert niemand mehr das Datum einer Quelle, und eine
@@ -550,20 +574,49 @@ async fn analysieren(app: AppHandle, ablage: State<'_, Ablage>, modelle: State<'
     let zwischenspeicher = modelle.zwischenspeicher(&id);
     let beispiele_datei = modelle.beispiele_speicher(&id);
     let ergebnis = tauri::async_runtime::spawn_blocking(move || {
-        let p = ablage.laden_abgestimmt(&id)?;
+        let mut p = ablage.laden_abgestimmt(&id)?;
         if p.quellen.is_empty() {
             return Err("Füge zuerst mindestens eine Quelle hinzu.".to_string());
         }
         let modelle = app.state::<Modelle>();
         let melder = schrittmelder(&app, &id);
-        let verfahren = modelle.verfahren(&id, melder.clone())?;
-        // Im Sorgfaltsmodus folgt die Stufe mit deinen Beispielen (außerhalb der Messung).
-        let beispielstufe = modelle.sorgfalt(&id, melder)?;
+        // Im Sorgfaltsmodus folgt am Ende die Stufe mit deinen Beispielen (außerhalb der Messung).
+        let beispielstufe = modelle.sorgfalt(&id, melder.clone())?;
+        let angehalten = || {
+            if std::fs::metadata(&zwischenspeicher).is_ok_and(|m| m.len() > 0) {
+                "Analyse angehalten. Alles bisher Gerechnete ist gesichert; „Fortsetzen“ macht dort weiter.".to_string()
+            } else {
+                "Analyse abgebrochen. Die bisherige Analyse bleibt.".to_string()
+            }
+        };
+        let vorab = if p.zusammenfassung_noetig() {
+            let n = sentiment_kern::zu_bewerten(&p, &modelle.aktive_kennung().unwrap_or_default());
+            let ablauf = if beispielstufe.is_some() { (5, sorgfalt::dauer(n)) } else { (2, n as f64 * sorgfalt::SEKUNDEN_SCHNELL) };
+            let z = modelle.zusammenfasser(&p, zwischenspeicher.clone(), melder.clone(), ablauf)?;
+            Some(match worum_schreiben(&app, &ablage, &mut p, z) {
+                Ok(sekunden) => sekunden,
+                Err(Abbruch::Abgebrochen) => return Err(angehalten()),
+                // Ohne Zusammenfassung ist der Bericht trotzdem vollständig: Die Auswertung geht
+                // weiter, und die Oberfläche bietet an, den Text nachzuholen.
+                Err(Abbruch::Fehler(t)) => {
+                    protokoll::eintragen(&format!("Zusammenfassung der Quellen: {t}"));
+                    0.0
+                }
+            })
+        } else {
+            None
+        };
+        let verfahren = modelle.verfahren(&id, melder.clone(), vorab)?;
         let mut zuletzt = Instant::now() - Duration::from_secs(1);
+        let beginn = Instant::now();
         let a = sentiment_kern::analysieren_mit(&p, verfahren.as_ref(), p.analyse.as_ref(), &mut |fertig, gesamt| {
             if fertig == gesamt || zuletzt.elapsed() >= Duration::from_millis(150) {
                 zuletzt = Instant::now();
                 let _ = app.emit("analyse-fortschritt", AnalyseFortschritt { id: id.clone(), fertig, gesamt });
+                // Der Sorgfaltsmodus meldet seine Schritte selbst.
+                if beispielstufe.is_none() {
+                    melder(einzelschritt(vorab, fertig, gesamt, beginn.elapsed()));
+                }
             }
             true
         });
@@ -591,16 +644,61 @@ async fn analysieren(app: AppHandle, ablage: State<'_, Ablage>, modelle: State<'
                     None => Ok(p),
                 }
             }
-            Err(Abbruch::Abgebrochen) => Err(if std::fs::metadata(&zwischenspeicher).is_ok_and(|m| m.len() > 0) {
-                "Analyse angehalten. Alles bisher Gerechnete ist gesichert; „Fortsetzen“ macht dort weiter.".to_string()
-            } else {
-                "Analyse abgebrochen. Die bisherige Analyse bleibt.".to_string()
-            }),
+            Err(Abbruch::Abgebrochen) => Err(angehalten()),
             Err(Abbruch::Fehler(t)) => Err(t),
         }
     })
     .await
     .map_err(intern("Die Analyse"));
+    modelle.analyse_beenden();
+    ergebnis?
+}
+
+/// Der Stand, wenn ein einzelnes Modell die Textstellen bewertet: der einzige Schritt oder, nach
+/// der Zusammenfassung (`vorab`: ihre Sekunden im gemessenen Tempo), der zweite von zweien.
+fn einzelschritt(vorab: Option<f64>, fertig: usize, gesamt: usize, vergangen: Duration) -> sorgfalt::Schritt {
+    let je = sorgfalt::SEKUNDEN_SCHNELL;
+    let davor = vorab.unwrap_or(0.0);
+    let nummer = 1 + u32::from(vorab.is_some());
+    let rest = (fertig >= sorgfalt::TAKT_AB).then(|| (vergangen.as_secs_f64() / fertig as f64 * (gesamt - fertig) as f64).round() as u64);
+    sorgfalt::Schritt {
+        nummer,
+        von: nummer,
+        text: "Jede Textstelle wird gelesen".into(),
+        laedt: fertig == 0 && gesamt > 0,
+        denkt: false,
+        fertig,
+        gesamt,
+        anteil: ((davor + fertig as f64 * je) / (davor + gesamt as f64 * je).max(1.0)).clamp(0.0, 1.0),
+        rest_sekunden: rest,
+        schritt_sekunden: rest,
+    }
+}
+
+/// Schreibt nur die Zusammenfassung der Quellen (für Berichte, denen sie noch fehlt). Der
+/// Fortschritt kommt wie bei der Analyse als Ereignis; die Analyse selbst bleibt, wie sie ist.
+#[tauri::command]
+async fn zusammenfassen(app: AppHandle, ablage: State<'_, Ablage>, modelle: State<'_, Modelle>, id: String) -> Ergebnis<Projekt> {
+    if !modelle.analyse_beginnen(&id) {
+        return Err("Es läuft schon eine Analyse. Warte, bis sie fertig ist, oder brich sie ab.".into());
+    }
+    let ablage = ablage.inner().clone();
+    let datei = modelle.worum_speicher(&id);
+    let ergebnis = tauri::async_runtime::spawn_blocking(move || {
+        let mut p = ablage.laden_abgestimmt(&id)?;
+        if !p.zusammenfassbar() {
+            return Err("Die Quellen sind so kurz, dass sie keine Zusammenfassung brauchen.".to_string());
+        }
+        let z = app.state::<Modelle>().zusammenfasser(&p, datei, schrittmelder(&app, &id), (1, 0.0))?;
+        match worum_schreiben(&app, &ablage, &mut p, z) {
+            Ok(_) if p.zusammenfassung_zu(&p.pruefsummen()).is_some() => ablage.laden(&id),
+            Ok(_) => Err("Aus diesen Quellen ließ sich nichts zusammenfassen, das ganz belegt ist. Der Bericht gilt auch ohne diesen Teil.".into()),
+            Err(Abbruch::Abgebrochen) => Err("Angehalten. Alles bisher Gerechnete ist gesichert; beim nächsten Mal geht es dort weiter.".into()),
+            Err(Abbruch::Fehler(t)) => Err(t),
+        }
+    })
+    .await
+    .map_err(intern("Das Zusammenfassen"));
     modelle.analyse_beenden();
     ergebnis?
 }
@@ -979,14 +1077,26 @@ struct Grafiken {
     /// Der vordere Teil des Berichts in einfacher Sprache, wörtlich wie im Bericht.
     erzaehlung: Option<sentiment_kern::erzaehlung::Erzaehlung>,
     /// Der ganze Bericht zum Anzeigen, wörtlich wie der Export
-    /// (`<style>…</style><main class="bericht">…</main>`).
+    /// (`<style>…</style><main class="bericht">…</main>`). Vor der ersten Analyse nur
+    /// „Worum es geht“, sobald es geschrieben ist.
     bericht: Option<String>,
+    /// Dem Bericht fehlt die Zusammenfassung der Quellen, und sie ließe sich nachholen.
+    worum_fehlt: bool,
 }
 
 fn grafiken_erstellen(p: &Projekt) -> Grafiken {
     use sentiment_kern::wortwolke as ww;
     let Some(a) = &p.analyse else {
-        return Grafiken { wolke: None, woerter: None, hinweise: Vec::new(), legende: Vec::new(), beschriftung: String::new(), erzaehlung: None, bericht: None };
+        return Grafiken {
+            wolke: None,
+            woerter: None,
+            hinweise: Vec::new(),
+            legende: Vec::new(),
+            beschriftung: String::new(),
+            erzaehlung: None,
+            bericht: bericht::vorab_fuer_app(p),
+            worum_fehlt: false,
+        };
     };
     let z = ww::zaehlen(a);
     Grafiken {
@@ -997,6 +1107,7 @@ fn grafiken_erstellen(p: &Projekt) -> Grafiken {
         woerter: Some(z),
         erzaehlung: Some(sentiment_kern::erzaehlung::erzaehlen(p, a)),
         bericht: Some(bericht::html_fuer_app(p, a)),
+        worum_fehlt: p.analyse_aktuell(a) && p.zusammenfassbar() && p.zusammenfassung_zu(&a.pruefsummen).is_none(),
     }
 }
 
@@ -1136,6 +1247,7 @@ pub fn run() {
             stimmungscheck_antworten,
             stimmungscheck_zuruecknehmen,
             beispiele_nachrechnen,
+            zusammenfassen,
             bericht_speichern,
             grafiken,
             bilder_speichern

@@ -2,12 +2,14 @@
 //! nutzbar), Markdown und „Ergebnis je Beitrag“ als CSV; PDF und Kurzfassung setzt
 //! [`crate::typst`] aus denselben Bausteinen.
 //!
-//! Aufbau nach der goldenen Regel (docs/KONZEPT.md), für Menschen, die noch nie von
-//! Sentimentanalyse gehört haben: vorne die Erzählung ([`crate::erzaehlung`]) mit der Antwort in
-//! einem Satz, Tacho und Kacheln, Gelobtem und Kritisiertem, Stimmen, Wortwolke, Verlauf, einer
-//! kurzen Erklärung und den Quellen; hinten „Weitere Informationen“ mit genauen Anteilen,
-//! Methode, Referenzmessungen samt Namensnennung, Tabellen, Begriffen und Prüfsummen. Eine nicht
-//! belastbare Analyse (Vorschau) sagt das direkt unter dem Titel.
+//! Aufbau nach der goldenen Regel (docs/KONZEPT.md), für Menschen, die weder die Quellen kennen
+//! noch je von Sentimentanalyse gehört haben ([`crate::erzaehlung`]): zuerst „Worum es geht“, der
+//! Inhalt der Quellen; dann, wie darüber geschrieben wird, mit Antwort, Tacho und Kacheln,
+//! Gelobtem und Kritisiertem, Stimmen und Wortwolke; dann die Quellen. Alles Weitere steht unter
+//! „Einzelheiten“ in Boxen, die man bei Bedarf aufklappt: Vergleich der Quellen, Zeitraum,
+//! Sicherheit, eine kurze Erklärung, genaue Zahlen, Methode mit Messungen und Namensnennung,
+//! Fachbegriffe und Prüfsummen. Eine nicht belastbare Analyse sagt das neben der Überzeile und
+//! unter der Antwort. Welche Modelle gerechnet haben, nennt kein Bericht.
 //! Berichte gibt es nur für eine Analyse, die zu den Quellen passt (die App prüft das vorher).
 
 use crate::datum::Genauigkeit;
@@ -276,14 +278,27 @@ h2{font-size:22px;line-height:1.3;font-weight:700;letter-spacing:-.01em}
 h3{font-size:16px;line-height:1.4;font-weight:600}
 section{margin-top:72px}
 svg{display:block;width:100%;height:auto}
-.kopf{padding-bottom:40px;border-bottom:1px solid var(--linie)}
+.kopf .grundlage{margin-top:16px;font-size:15px;color:var(--leise)}
 .pille{display:inline-block;margin-left:12px;padding:2px 10px;border-radius:999px;background:var(--warn-grund);color:var(--warn-text);letter-spacing:.04em;text-transform:none;vertical-align:1px}
-.fakten{display:flex;flex-wrap:wrap;gap:18px 44px;margin:32px 0 0}
+.fakten{display:flex;flex-wrap:wrap;gap:18px 44px;margin:28px 0 0;padding:20px 0;border:solid var(--linie);border-width:1px 0}
 .fakten div{display:flex;flex-direction:column-reverse}
 .fakten dt{margin:2px 0 0;font-size:13.5px;font-weight:400;color:var(--leise)}
 .fakten dd{margin:0;font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.vorbehalt{margin-top:20px;font-size:15px;color:var(--leise)}
-.kurz p{margin-top:16px;font-size:19px;line-height:1.65;max-width:62ch}
+.kopf+.worum{margin-top:48px}
+.worum:first-child{margin-top:0}
+.worum .ueberzeile{margin-bottom:10px}
+.worum h2{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.015em}
+.worum .einstieg{margin-top:18px;font-size:20px;line-height:1.6}
+.worum>h3{margin-top:30px;font-size:18px;font-weight:700}
+.worum>h3+p,.worum>.einstieg~p:not(.hinweis){margin-top:6px;line-height:1.7}
+.worum>.hinweis{margin-top:14px}
+.qns{margin-left:5px;white-space:nowrap}
+.qn{display:inline-block;min-width:17px;margin-right:3px;padding:0 4px;border-radius:9px;background:var(--flaeche);box-shadow:inset 0 0 0 1px var(--linie);color:var(--leise);font-size:11px;font-weight:600;line-height:17px;text-align:center;text-decoration:none;vertical-align:3px;font-variant-numeric:tabular-nums}
+.qn:hover{color:var(--text);box-shadow:inset 0 0 0 1px var(--leise)}
+.je-quelle dt:first-child{margin-top:0}
+.stimmung.gleich{margin-top:28px}
+.kurz{margin-top:36px}
+.kurz p{margin-top:14px;font-size:18px;line-height:1.65;max-width:64ch}
 .kurz p:last-child{font-size:15px;line-height:1.55;color:var(--leise)}
 .erzaehlt{margin-top:10px;max-width:66ch}
 .uneins{display:grid;gap:14px;margin-top:20px}
@@ -291,21 +306,20 @@ svg{display:block;width:100%;height:auto}
 .gegenueber{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 28px;margin-top:14px}
 .seite{padding-left:16px;border-left:3px solid var(--linie);font-size:13.5px}
 .s-pos{border-color:var(--pos)}.s-neg{border-color:var(--neg)}
-.sicherheit{padding:36px 32px;border:1px solid var(--linie);border-radius:16px}
-.punkte{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 36px;margin-top:22px}
+.punkte{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 36px}
 .punkte p{margin-top:4px;font-size:15px;line-height:1.55;color:var(--leise)}
 .schluss{margin-top:26px;padding-top:20px;border-top:1px solid var(--linie);font-size:15px;font-weight:600}
 .ueberzeile{margin-bottom:14px;font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--akzent)}
-.antwort{margin-top:22px;font-size:25px;line-height:1.4;font-weight:600;letter-spacing:-.005em;text-wrap:balance}
+.antwort{font-size:25px;line-height:1.4;font-weight:600;letter-spacing:-.005em;text-wrap:balance}
 .einordnung{margin-top:10px;color:var(--leise);max-width:62ch}
-.warnung{margin-top:22px;padding:12px 16px;border-radius:10px;border-left:4px solid var(--warn-linie);background:var(--warn-grund);color:var(--warn-text);font-size:15px;line-height:1.5}
+.warnung{margin-top:26px;padding:12px 16px;border-radius:10px;background:var(--warn-grund);color:var(--warn-text);font-size:15px;line-height:1.5}
+.warnung summary{color:inherit;font-size:15px}
 .lesehilfe{margin-top:6px;color:var(--leise);font-size:15px;line-height:1.55;max-width:64ch}
 .karte{background:var(--karte);border:1px solid var(--linie);border-radius:12px}
 .punkt{display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;margin-right:8px}
 .f-pos{background:var(--pos);fill:var(--pos)}.f-neu{background:var(--neu);fill:var(--neu)}.f-neg{background:var(--neg);fill:var(--neg)}.f-gem{background:var(--gem);fill:var(--gem)}.f-nb{background:var(--nb);fill:var(--nb)}
 .spur,.f-spur{fill:var(--linie)}.f-leise{fill:var(--leise)}.klammer{stroke:var(--leise)}.fein{stroke:var(--text)}.gitter{stroke:var(--linie)}.achse{fill:var(--leise)}.achse-linie{stroke:var(--leise)}.symbol-strich{stroke:var(--leise)}
 .auftakt{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px 44px;align-items:center;margin-top:20px}
-.auftakt .antwort{margin-top:0}
 .tacho-figur{margin:0;text-align:center}
 .tacho-figur svg{max-width:270px;margin:0 auto}
 .tacho-figur figcaption{margin-top:12px}
@@ -361,9 +375,25 @@ mark.pos{background:var(--pos-hauch);box-shadow:inset 0 -2px var(--pos)}mark.neg
 #ww-hell:checked~.buehne{background:#fbfaf7}#ww-hell:checked~.buehne .legende li{color:#4a5566}
 @media print{.ww-schalter{display:none}}
 .bildunterschrift{margin-top:12px;font-size:12.5px;color:var(--leise)}
+h4{margin:0;font-size:16px;line-height:1.4;font-weight:600}
 details{margin-top:12px;font-size:15px}
 summary{cursor:pointer;color:var(--akzent);font-size:13.5px}
-details[open] summary{margin-bottom:6px}
+details[open]>summary{margin-bottom:6px}
+.box{margin-top:10px;border:1px solid var(--linie);border-radius:12px;background:var(--karte)}
+.box>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 18px;align-items:center;padding:15px 20px;color:var(--text);list-style:none;border-radius:12px}
+.box>summary::-webkit-details-marker{display:none}
+.box>summary::after{content:"";grid-area:1/2/3/3;width:8px;height:8px;margin:-4px 4px 0 0;border:solid var(--leise);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.box[open]>summary::after{margin-top:4px;transform:rotate(225deg)}
+.box>summary:hover{background:var(--flaeche)}
+.box>summary:focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
+.box>summary h3{font-size:16px}
+.box[open]>summary{margin:0}
+.box-kurz{font-size:13.5px;line-height:1.45;color:var(--leise)}
+.box-inhalt{padding:8px 20px 24px}
+.box-inhalt>:first-child{margin-top:0}
+.box-inhalt>h4{margin:32px 0 8px}
+.worum .box,.stimmung .box{margin-top:26px}
+.einzelheiten .box:first-of-type{margin-top:20px}
 .verlauf-zeile{margin-top:22px}
 .verlauf-kopf{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 12px;margin-bottom:8px;font-size:15px}
 .verlauf-kopf strong{font-weight:600}
@@ -371,7 +401,6 @@ details[open] summary{margin-bottom:6px}
 .streifen-rahmen{border-radius:6px;overflow:hidden}
 .streifen{height:18px}
 .achsen{display:flex;justify-content:space-between;margin-top:6px;font-size:12.5px;color:var(--leise)}
-h3.unterteil{margin-top:40px}
 .zeitbild{margin-top:18px}.zeitbild .wort{fill:var(--text)}
 .vergleich{grid-template-columns:minmax(0,max-content) minmax(100px,1fr) max-content}.vergleich svg{height:10px}
 .gruppen{display:grid;grid-template-columns:minmax(0,max-content) minmax(120px,1fr) max-content;margin-top:14px;font-size:15px}
@@ -387,11 +416,10 @@ h3.unterteil{margin-top:40px}
 .mini{display:flex;gap:2px;height:10px}
 .mini span{border-radius:3px}
 .blass{opacity:.45}
-.erklaerung{padding:36px 32px;border-radius:16px;background:var(--flaeche)}
 .einleitung{margin-top:10px;font-size:18px;line-height:1.55;max-width:60ch}
 .schritte{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .schritt svg{width:96px;height:56px;margin-bottom:14px}
-.schritt h3{display:flex;align-items:center;gap:10px}
+.schritt h4{display:flex;align-items:center;gap:10px}
 .nr{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--text);color:var(--grund);font-size:12.5px;font-weight:700}
 .schritt p{margin-top:6px;font-size:15px;line-height:1.55;color:var(--leise)}
 .quellen-raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:20px}
@@ -406,8 +434,9 @@ h3.unterteil{margin-top:40px}
 .quelle-fuss{margin-top:auto;padding-top:12px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--leise)}
 .quelle-fuss svg{height:8px}
 .quelle-hinweis{margin-top:4px;padding:8px 10px;border-radius:8px;background:var(--warn-grund);color:var(--warn-text);font-size:13px;line-height:1.45}
-.weitere{margin-top:96px;padding-top:40px;border-top:1px solid var(--linie);font-size:15px;line-height:1.6}
-.weitere h3{margin:36px 0 10px}
+.quelle-nr{margin-left:auto;display:grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--flaeche);color:var(--leise);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.quelle-karte{scroll-margin:96px}
+.quelle-karte:target,.quelle-karte.gemeint{border-color:var(--akzent);box-shadow:0 0 0 1px var(--akzent)}
 .tabelle{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{padding:8px 6px;border-bottom:1px solid var(--linie);text-align:left;vertical-align:top}
@@ -418,12 +447,12 @@ dl{margin:0}dt{margin-top:14px;font-weight:600}dd{margin:2px 0 0}
 .pruefsummen{margin:0;padding-left:22px}.pruefsummen li{margin-top:12px}
 code{font-family:inherit;font-size:12.5px;color:var(--leise);word-break:break-all;font-variant-numeric:tabular-nums}
 footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--linie);font-size:13.5px;color:var(--leise)}
-@media (max-width:640px){.bericht{font-size:16px;padding:36px 18px 56px}h1{font-size:29px}.antwort{font-size:20px}section{margin-top:56px}.auftakt,.kacheln,.schritte,.punkte{grid-template-columns:1fr}.kurz p{font-size:17px}.fakten{gap:14px 32px}.fakten dd{font-size:20px}.sicherheit{padding:26px 20px}.vergleich .zahl{font-size:12.5px}.erklaerung{padding:28px 20px}.gruppe>.name{max-width:120px}.gruppe>.name,.gruppe>.balken,.gruppen-kopf:not(.zahl){padding-right:10px}.stimmen,.themen-raster,.quellen-raster{grid-template-columns:1fr}}
-@media print{body{background:#fff}.bericht{padding:0}.karte,.verlauf-zeile,.schritt,.punkte>div,svg{break-inside:avoid}h2,h3{break-after:avoid}}
+@media (max-width:640px){.bericht{font-size:16px;padding:36px 18px 56px}h1{font-size:29px}.antwort{font-size:20px}section{margin-top:56px}.auftakt,.kacheln,.schritte,.punkte{grid-template-columns:1fr}.kurz p{font-size:17px}.worum h2{font-size:25px}.worum .einstieg{font-size:18px}.fakten{gap:14px 32px}.fakten dd{font-size:20px}.box>summary{padding:14px 16px}.box-inhalt{padding:6px 16px 20px}.vergleich .zahl{font-size:12.5px}.gruppe>.name{max-width:120px}.gruppe>.name,.gruppe>.balken,.gruppen-kopf:not(.zahl){padding-right:10px}.stimmen,.themen-raster,.quellen-raster{grid-template-columns:1fr}}
+@media print{details::details-content{display:block;height:auto;content-visibility:visible}.box>summary::after{display:none}body{background:#fff}.bericht{padding:0}.karte,.verlauf-zeile,.schritt,.punkte>div,svg{break-inside:avoid}h2,h3{break-after:avoid}}
 "#;
 
 /// Der Bericht als eine vollständige HTML-Datei (ohne externe Dateien, ohne Skripte): vorne die
-/// Erzählung ([`crate::erzaehlung`]), hinten „Weitere Informationen“ mit allen Einzelheiten.
+/// Erzählung ([`crate::erzaehlung`]), hinten die Einzelheiten in Boxen zum Aufklappen.
 pub fn html(p: &Projekt, a: &Analyse, programm: &str) -> String {
     let e = crate::erzaehlung::erzaehlen(p, a);
     let mut h = String::with_capacity(900_000);
@@ -448,6 +477,30 @@ pub fn html(p: &Projekt, a: &Analyse, programm: &str) -> String {
 /// Fensters richtet sich der Umbruch an der Breite des Containers `bericht` aus.
 pub fn html_fuer_app(p: &Projekt, a: &Analyse) -> String {
     let e = crate::erzaehlung::erzaehlen(p, a);
+    let mut h = stil_fuer_app();
+    rumpf_html(&mut h, p, a, &e);
+    h.push_str("</main>");
+    h
+}
+
+/// „Worum es geht“ zum Einbetten in die App, solange es noch keine Analyse gibt: Die
+/// Zusammenfassung ist lange vor der Auswertung fertig. `None` ohne Zusammenfassung zu genau
+/// diesen Quellen.
+pub fn vorab_fuer_app(p: &Projekt) -> Option<String> {
+    let mut w = crate::erzaehlung::worum(p, &p.pruefsummen())?;
+    let mut h = stil_fuer_app();
+    // Quellen, zu denen die Nummern führen könnten, zeigt erst der ganze Bericht.
+    for a in std::iter::once(&mut w.einstieg).chain(&mut w.kapitel).chain(&mut w.je_quelle) {
+        a.quellen.clear();
+    }
+    w.hinweis = w.hinweis.replace(" Die kleinen Zahlen nennen die Quellen.", "");
+    worum_html(&mut h, &w);
+    h.push_str("</main>");
+    Some(h)
+}
+
+/// Der Stil für [`html_fuer_app`] und der Anfang des Berichts.
+fn stil_fuer_app() -> String {
     let mut h = String::with_capacity(120_000);
     let _ = write!(
         h,
@@ -459,16 +512,17 @@ pub fn html_fuer_app(p: &Projekt, a: &Analyse) -> String {
         crate::wortwolke::farben_css(Farbschema::Dunkel, "#ww-dunkel:checked~.buehne"),
         crate::wortwolke::farben_css(Farbschema::Hell, "#ww-hell:checked~.buehne"),
     );
-    rumpf_html(&mut h, p, a, &e);
-    h.push_str("</main>");
     h
 }
 
-/// Alle Teile des Berichts in ihrer Reihenfolge.
+/// Alle Teile des Berichts in ihrer Reihenfolge: zuerst, was in den Quellen steht, dann, wie
+/// darüber geschrieben wird, die Quellen, und zuletzt die Einzelheiten zum Aufklappen.
 fn rumpf_html(h: &mut String, p: &Projekt, a: &Analyse, e: &crate::erzaehlung::Erzaehlung) {
-    kopf_html(h, e, &a.kennzahlen);
-    kurz_html(h, &e.kurz);
-    blick_html(h, &e.blick);
+    kopf_html(h, &e.kopf);
+    if let Some(w) = &e.worum {
+        worum_html(h, w);
+    }
+    stimmung_html(h, e, &a.kennzahlen);
     themen_html(h, &e.lob, &e.kritik);
     if let Some(u) = &e.uneins {
         uneins_html(h, u);
@@ -477,25 +531,88 @@ fn rumpf_html(h: &mut String, p: &Projekt, a: &Analyse, e: &crate::erzaehlung::E
     if let Some(w) = &e.wortwolke {
         wolke_html(h, a, w);
     }
-    entwicklung_html(h, a, &e.entwicklung);
-    if let Some(z) = &e.zeit {
-        zeit_html(h, p, a, z);
-    }
-    sicherheit_html(h, &e.sicherheit);
-    erklaerung_html(h, &e.erklaerung);
     quellen_html(h, &e.quellen);
-    weitere_html(h, p, a, e);
+    einzelheiten_html(h, p, a, e);
 }
 
-/// Kopf mit Titel, links die Antwort, rechts der Tacho; darunter Eckdaten und Vorbehalt.
-fn kopf_html(h: &mut String, e: &crate::erzaehlung::Erzaehlung, zahlen: &Kennzahlen) {
-    let k = &e.kopf;
+/// Überzeile, Titel und was ausgewertet wurde.
+fn kopf_html(h: &mut String, k: &crate::erzaehlung::Kopf) {
     let marke = k.kennzeichen.as_ref().map(|z| format!(r#"<span class="pille">{}</span>"#, esc(z))).unwrap_or_default();
     let _ = write!(
         h,
-        r#"<header class="kopf"><p class="ueberzeile">{}{marke}</p><h1>{}</h1><div class="auftakt"><div><p class="antwort">{}</p><p class="einordnung">{}</p></div><figure class="tacho-figur">{}"#,
+        r#"<header class="kopf"><p class="ueberzeile">{}{marke}</p><h1>{}</h1><p class="grundlage">{}</p></header>"#,
         esc(&k.ueberzeile),
         esc(&k.titel),
+        esc(&k.grundlage)
+    );
+}
+
+/// Kleine Nummern hinter einem Absatz: die Quellen, auf denen er beruht.
+fn verweise_html(quellen: &[crate::erzaehlung::Verweis]) -> String {
+    if quellen.is_empty() {
+        return String::new();
+    }
+    let nummern: Vec<String> = quellen.iter().map(|v| format!(r##"<a class="qn" href="#quelle-{0}" title="Quelle {0}: {1}">{0}</a>"##, v.nummer, esc(&v.titel))).collect();
+    format!(r#"<span class="qns">{}</span>"#, nummern.concat())
+}
+
+/// „Worum es geht“: Schlagzeile, Einstieg, Eckdaten und Kapitel.
+fn worum_html(h: &mut String, w: &crate::erzaehlung::Worum) {
+    h.push_str(r#"<section class="worum">"#);
+    match &w.ueberschrift {
+        Some(t) => {
+            let _ = write!(h, r#"<p class="ueberzeile">{0}</p><h2 data-inhalt="{0}">{1}</h2>"#, esc(&w.ueberzeile), esc(t));
+        }
+        None => {
+            let _ = write!(h, "<h2>{}</h2>", esc(&w.ueberzeile));
+        }
+    }
+    let _ = write!(h, r#"<p class="einstieg">{}{}</p>"#, esc(&w.einstieg.text), verweise_html(&w.einstieg.quellen));
+    if !w.eckdaten.is_empty() {
+        h.push_str(r#"<dl class="fakten">"#);
+        for f in &w.eckdaten {
+            let _ = write!(h, "<div><dt>{}</dt><dd>{}</dd></div>", esc(&f.bezeichnung), esc(&f.wert));
+        }
+        h.push_str("</dl>");
+    }
+    for k in &w.kapitel {
+        if let Some(t) = &k.titel {
+            let _ = write!(h, "<h3>{}</h3>", esc(t));
+        }
+        let _ = write!(h, "<p>{}{}</p>", esc(&k.text), verweise_html(&k.quellen));
+    }
+    if !w.je_quelle.is_empty() {
+        box_oeffnen(h, "Was jede Quelle sagt", "Jede Quelle in ein bis zwei Sätzen");
+        h.push_str(r#"<dl class="je-quelle">"#);
+        for q in &w.je_quelle {
+            let _ = write!(h, "<dt>{}{}</dt><dd>{}</dd>", esc(q.titel.as_deref().unwrap_or_default()), verweise_html(&q.quellen), esc(&q.text));
+        }
+        h.push_str("</dl>");
+        box_schliessen(h);
+    }
+    let _ = write!(h, r#"<p class="hinweis">{}</p></section>"#, esc(&w.hinweis));
+}
+
+/// Eine Info-Box, die sich ohne Skript auf- und zuklappen lässt; `kurz` sagt, was darin steht.
+fn box_oeffnen(h: &mut String, titel: &str, kurz: &str) {
+    let _ = write!(h, r#"<details class="box"><summary><h3>{}</h3><span class="box-kurz">{}</span></summary><div class="box-inhalt">"#, esc(titel), esc(kurz));
+}
+
+fn box_schliessen(h: &mut String) {
+    h.push_str("</div></details>");
+}
+
+/// Die Antwort mit Tacho, das Bild in wenigen Sätzen und die Kacheln.
+fn stimmung_html(h: &mut String, e: &crate::erzaehlung::Erzaehlung, zahlen: &Kennzahlen) {
+    let k = &e.kopf;
+    // Ohne Zusammenfassung folgt die Antwort gleich auf den Titel.
+    let _ = write!(h, r#"<section class="stimmung{}">"#, if e.stimmung.is_none() { " gleich" } else { "" });
+    if let Some(t) = &e.stimmung {
+        let _ = write!(h, "<h2>{}</h2>", esc(t));
+    }
+    let _ = write!(
+        h,
+        r#"<div class="auftakt"><div><p class="antwort">{}</p><p class="einordnung">{}</p></div><figure class="tacho-figur">{}"#,
         esc(&k.antwort),
         esc(&k.einordnung),
         inline(&crate::tacho::svg(zahlen, "ta-"))
@@ -503,22 +620,19 @@ fn kopf_html(h: &mut String, e: &crate::erzaehlung::Erzaehlung, zahlen: &Kennzah
     if let Some(z) = &e.blick.tacho {
         let _ = write!(h, r#"<figcaption><p class="saldo">{}</p><p class="saldo-spanne">{}</p></figcaption>"#, esc(&z.satz), esc(&z.spanne_satz));
     }
-    h.push_str(r#"</figure></div><dl class="fakten">"#);
-    for f in &k.fakten {
-        let _ = write!(h, "<div><dt>{}</dt><dd>{}</dd></div>", esc(&f.bezeichnung), esc(&f.wert));
+    h.push_str("</figure></div>");
+    if let (Some(v), Some(kurz), Some(z)) = (&k.vorschau, &k.vorschau_kurz, &k.kennzeichen) {
+        let _ = write!(h, r#"<details class="warnung"><summary><strong>{}.</strong> {}</summary><p>{}</p></details>"#, esc(z), esc(kurz), esc(v));
     }
-    let _ = write!(h, r#"</dl><p class="vorbehalt">{}</p>"#, esc(&k.vorbehalt));
-    if let (Some(v), Some(z)) = (&k.vorschau, &k.kennzeichen) {
-        let _ = write!(h, r#"<aside class="warnung"><strong>{}.</strong> {}</aside>"#, esc(z), esc(v));
+    h.push_str(r#"<div class="kurz">"#);
+    if e.stimmung.is_none() {
+        let _ = write!(h, "<h2>{}</h2>", esc(&e.kurz.ueberschrift));
     }
-    h.push_str("</header>");
-}
-
-fn kurz_html(h: &mut String, k: &crate::erzaehlung::Lesetext) {
-    let _ = write!(h, r#"<section class="kurz"><h2>{}</h2>"#, esc(&k.ueberschrift));
-    for x in &k.absaetze {
+    for x in &e.kurz.absaetze {
         let _ = write!(h, "<p>{}</p>", esc(x));
     }
+    h.push_str("</div>");
+    blick_html(h, &e.blick);
     h.push_str("</section>");
 }
 
@@ -528,7 +642,7 @@ fn erzaehlt_html(h: &mut String, text: &str) {
 }
 
 fn blick_html(h: &mut String, b: &crate::erzaehlung::Blick) {
-    let _ = write!(h, r#"<section class="blick"><h2>{}</h2><p class="erzaehlt">{}</p><div class="kacheln">"#, esc(&b.ueberschrift), esc(&b.erzaehlt));
+    h.push_str(r#"<div class="kacheln">"#);
     for x in &b.kacheln {
         let kz = crate::grafik::kuerzel(x.klasse);
         let beschreibung = format!("{}: {}, Spanne {} (95 %)", x.bezeichnung, x.haeufigkeit, x.spanne);
@@ -547,6 +661,8 @@ fn blick_html(h: &mut String, b: &crate::erzaehlung::Blick) {
         h.push_str(r#"<p class="lesehilfe">Keine Textstelle ließ sich als Lob, Kritik oder neutral einordnen.</p>"#);
     }
     h.push_str("</div>");
+    box_oeffnen(h, "Was die Zahlen bedeuten", "Alle Textstellen gezählt und wie man Tacho und Spannen liest");
+    erzaehlt_html(h, &b.erzaehlt);
     let teile: Vec<(Klasse, usize)> = b.verteilung.iter().map(|x| (x.klasse, x.anzahl)).collect();
     let _ = write!(h, r#"<div class="verteilung">{}<ul class="legende">"#, inline(&crate::grafik::balken(&teile, 640.0, 12.0, "Verteilung aller Textstellen")));
     for x in b.verteilung.iter().filter(|x| x.anzahl > 0 || x.klasse != Klasse::NichtBeurteilbar) {
@@ -559,7 +675,7 @@ fn blick_html(h: &mut String, b: &crate::erzaehlung::Blick) {
     if let Some(z) = &b.tacho {
         let _ = write!(h, r#"<p class="lesehilfe">{}</p>"#, esc(&z.lesehilfe));
     }
-    h.push_str("</section>");
+    box_schliessen(h);
 }
 
 fn themen_html(h: &mut String, lob: &crate::erzaehlung::Themen, kritik: &crate::erzaehlung::Themen) {
@@ -587,7 +703,7 @@ fn themen_html(h: &mut String, lob: &crate::erzaehlung::Themen, kritik: &crate::
         }
         h.push_str("</ol></div>");
     }
-    let _ = write!(h, r#"</div><p class="lesehilfe">{}</p></section>"#, esc(&lob.lesehilfe));
+    h.push_str("</div></section>");
 }
 
 fn uneins_html(h: &mut String, u: &crate::erzaehlung::Uneins) {
@@ -679,7 +795,6 @@ fn wolke_html(h: &mut String, a: &Analyse, w: &crate::erzaehlung::Teil) {
 }
 
 fn entwicklung_html(h: &mut String, a: &Analyse, e: &crate::erzaehlung::Entwicklung) {
-    let _ = write!(h, r#"<section><h2>{}</h2>"#, esc(&e.ueberschrift));
     if let Some(t) = &e.erzaehlt {
         erzaehlt_html(h, t);
     }
@@ -697,7 +812,7 @@ fn entwicklung_html(h: &mut String, a: &Analyse, e: &crate::erzaehlung::Entwickl
     }
     h.push_str(r#"<p class="achsen"><span>Anfang</span><span>Ende</span></p>"#);
     if let (Some(t), Some(g)) = (&e.gruppen, &a.gruppen) {
-        let _ = write!(h, r#"<h3 class="unterteil">{}</h3><p class="lesehilfe">{}</p>"#, esc(&t.ueberschrift), esc(&t.lesehilfe));
+        let _ = write!(h, r#"<h4>{}</h4><p class="lesehilfe">{}</p>"#, esc(&t.ueberschrift), esc(&t.lesehilfe));
         h.push_str(r#"<div class="gruppen"><span class="gruppen-kopf">Gruppe</span><span class="gruppen-kopf"></span><span class="gruppen-kopf zahl">Beiträge</span>"#);
         for x in &g.je_gruppe {
             let blass = if x.kennzahlen.bewertbar < WENIG { " blass" } else { "" };
@@ -711,17 +826,15 @@ fn entwicklung_html(h: &mut String, a: &Analyse, e: &crate::erzaehlung::Entwickl
         }
         h.push_str("</div>");
     }
-    h.push_str("</section>");
 }
 
 fn zeit_html(h: &mut String, p: &Projekt, a: &Analyse, z: &crate::erzaehlung::Zeitteil) {
-    let _ = write!(h, r#"<section><h2>{}</h2>"#, esc(&z.ueberschrift));
     erzaehlt_html(h, &z.erzaehlt);
     if let (Some(l), Some(bild)) = (&z.lesehilfe, crate::zeitbild::svg(p, a, &z.strahl, "zb-")) {
         let _ = write!(h, r#"<p class="lesehilfe">{}</p>{}"#, esc(l), inline(&bild));
     }
     for v in &z.vergleiche {
-        let _ = write!(h, r#"<h3 class="unterteil">{}</h3><div class="gruppen vergleich">"#, esc(&v.ueberschrift));
+        let _ = write!(h, r#"<h4>{}</h4><div class="gruppen vergleich">"#, esc(&v.ueberschrift));
         for x in &v.zeilen {
             let teile: Vec<(Klasse, usize)> = x.verteilung.iter().map(|x| (x.klasse, x.anzahl)).collect();
             let _ = write!(
@@ -735,15 +848,15 @@ fn zeit_html(h: &mut String, p: &Projekt, a: &Analyse, z: &crate::erzaehlung::Ze
         }
         h.push_str("</div>");
     }
-    let _ = write!(h, r#"<p class="bildunterschrift">{}</p></section>"#, esc(&z.anmerkung));
+    let _ = write!(h, r#"<p class="bildunterschrift">{}</p>"#, esc(&z.anmerkung));
 }
 
 fn sicherheit_html(h: &mut String, s: &crate::erzaehlung::Sicherheit) {
-    let _ = write!(h, r#"<section class="sicherheit"><h2>{}</h2><div class="punkte">"#, esc(&s.ueberschrift));
+    h.push_str(r#"<div class="punkte">"#);
     for x in &s.punkte {
-        let _ = write!(h, "<div><h3>{}</h3><p>{}</p></div>", esc(&x.titel), esc(&x.text));
+        let _ = write!(h, "<div><h4>{}</h4><p>{}</p></div>", esc(&x.titel), esc(&x.text));
     }
-    let _ = write!(h, r#"</div><p class="schluss">{}</p></section>"#, esc(&s.schluss));
+    let _ = write!(h, r#"</div><p class="schluss">{}</p>"#, esc(&s.schluss));
 }
 
 /// Gestapelter Mini-Balken (positiv, neutral, gemischt, negativ) für eine Zeile.
@@ -766,12 +879,12 @@ fn mini(k: &Kennzahlen) -> String {
 }
 
 fn erklaerung_html(h: &mut String, e: &crate::erzaehlung::Erklaerung) {
-    let _ = write!(h, r#"<section class="erklaerung"><h2>{}</h2><p class="einleitung">{}</p><ol class="schritte">"#, esc(&e.ueberschrift), esc(&e.einleitung));
+    let _ = write!(h, r#"<p class="einleitung">{}</p><ol class="schritte">"#, esc(&e.einleitung));
     for (i, s) in e.schritte.iter().enumerate() {
         let _ =
-            write!(h, r#"<li class="schritt">{}<h3><span class="nr">{}</span>{}</h3><p>{}</p></li>"#, inline(&crate::grafik::schritt(i + 1)), i + 1, esc(&s.titel), esc(&s.text));
+            write!(h, r#"<li class="schritt">{}<h4><span class="nr">{}</span>{}</h4><p>{}</p></li>"#, inline(&crate::grafik::schritt(i + 1)), i + 1, esc(&s.titel), esc(&s.text));
     }
-    h.push_str("</ol></section>");
+    h.push_str("</ol>");
 }
 
 fn quellen_html(h: &mut String, q: &crate::erzaehlung::Quellenteil) {
@@ -779,9 +892,11 @@ fn quellen_html(h: &mut String, q: &crate::erzaehlung::Quellenteil) {
     for k in &q.karten {
         let _ = write!(
             h,
-            r#"<article class="karte quelle-karte"><div class="quelle-kopf"><span class="symbol-rahmen">{}</span><span class="quelle-art">{}</span></div><h3>{}</h3>"#,
+            r#"<article class="karte quelle-karte"{}><div class="quelle-kopf"><span class="symbol-rahmen">{}</span><span class="quelle-art">{}</span>{}</div><h3>{}</h3>"#,
+            k.nummer.map(|n| format!(r#" id="quelle-{n}""#)).unwrap_or_default(),
             inline(&crate::grafik::symbol(k.symbol)),
             esc(&k.art),
+            k.nummer.map(|n| format!(r#"<span class="quelle-nr">{n}</span>"#)).unwrap_or_default(),
             esc(&k.titel)
         );
         match (&k.adresse, &k.herkunft) {
@@ -848,13 +963,47 @@ fn tabellenkopf(spalten: &[&str]) -> String {
     z
 }
 
-fn weitere_html(h: &mut String, p: &Projekt, a: &Analyse, e: &crate::erzaehlung::Erzaehlung) {
+/// „Einzelheiten“: alles für den zweiten Blick, jedes Thema in einer Box zum Aufklappen.
+fn einzelheiten_html(h: &mut String, p: &Projekt, a: &Analyse, e: &crate::erzaehlung::Erzaehlung) {
     let w = &e.weitere;
-    let k = &a.kennzahlen;
-    let _ = write!(h, r#"<section class="weitere"><h2>{}</h2><p class="lesehilfe">{}</p>"#, esc(&w.ueberschrift), esc(&w.lesehilfe));
+    let _ = write!(h, r#"<section class="einzelheiten"><h2>{}</h2><p class="lesehilfe">{} Antippen klappt auf.</p>"#, esc(&w.ueberschrift), esc(&w.lesehilfe));
+    box_oeffnen(h, &e.entwicklung.ueberschrift, if a.gruppen.is_some() { "Lob und Kritik je Quelle und je Gruppe" } else { "Wo Lob und Kritik im Text stehen" });
+    entwicklung_html(h, a, &e.entwicklung);
+    box_schliessen(h);
+    if let Some(z) = &e.zeit {
+        box_oeffnen(h, &z.ueberschrift, &z.zeitraum.kurz);
+        zeit_html(h, p, a, z);
+        box_schliessen(h);
+    }
+    box_oeffnen(h, &e.sicherheit.ueberschrift, "Was der Bericht sagen kann und was nicht");
+    sicherheit_html(h, &e.sicherheit);
+    box_schliessen(h);
+    box_oeffnen(h, &e.erklaerung.ueberschrift, "In drei Schritten");
+    erklaerung_html(h, &e.erklaerung);
+    box_schliessen(h);
+    box_oeffnen(h, "Genaue Zahlen", "Anteile mit Spannen, je Quelle, Thema und Zeit");
+    zahlen_html(h, a, e);
+    box_schliessen(h);
+    box_oeffnen(h, "Methode und gemessene Güte", "Wie gerechnet wird und wie oft das Verfahren richtig liegt");
+    methode_html(h, p, a);
+    box_schliessen(h);
+    box_oeffnen(h, "Fachbegriffe", "Kurz erklärt");
+    h.push_str("<dl>");
+    for (titel, text) in begriffe(a) {
+        let _ = write!(h, "<dt>{titel}</dt><dd>{}</dd>", esc(&text));
+    }
+    h.push_str("</dl>");
+    box_schliessen(h);
+    box_oeffnen(h, "Prüfsummen der Quellen", "Zum Nachprüfen, ob ein Text genau derselbe ist");
+    pruefsummen_html(h, p);
+    box_schliessen(h);
+    h.push_str("</section>");
+}
 
-    // Genaue Zahlen.
-    h.push_str("<h3>Genaue Anteile</h3>");
+/// Alle Tabellen mit genauen Zahlen.
+fn zahlen_html(h: &mut String, a: &Analyse, e: &crate::erzaehlung::Erzaehlung) {
+    let k = &a.kennzahlen;
+    h.push_str("<h4>Genaue Anteile</h4>");
     h.push_str(&tabellenkopf(&["Einordnung", "#Textstellen", "#Anteil", "#95-%-Intervall"]));
     for an in &k.anteile {
         h.push_str(&tabellenzeile(&[
@@ -866,8 +1015,97 @@ fn weitere_html(h: &mut String, p: &Projekt, a: &Analyse, e: &crate::erzaehlung:
     }
     let _ = write!(h, r#"</tbody></table></div><p class="hinweis">{} {}</p>"#, esc(&ergebnissatz(k)), esc(&genau_hinweis(k, crate::entscheidung::zaehlen(a))));
 
-    // Methode.
-    h.push_str("<h3>Methode</h3><dl>");
+    // Je Quelle.
+    h.push_str("<h4>Je Quelle</h4>");
+    h.push_str(&tabellenkopf(&["Quelle", "#Textstellen", "#Lob", "#neutral", "#gemischt", "#Kritik", "#nicht einordenbar", "#Saldo (95 %)"]));
+    for q in &a.je_quelle {
+        let kz = &q.kennzahlen;
+        h.push_str(&tabellenzeile(&[
+            textzelle(&q.titel),
+            format!("#{}", kz.abschnitte),
+            format!("#{}", anzahl(kz, Klasse::Positiv)),
+            format!("#{}", anzahl(kz, Klasse::Neutral)),
+            format!("#{}", anzahl(kz, Klasse::Gemischt)),
+            format!("#{}", anzahl(kz, Klasse::Negativ)),
+            format!("#{}", kz.nicht_beurteilbar),
+            format!("#{}", saldo_von(kz)),
+        ]));
+    }
+    h.push_str("</tbody></table></div>");
+
+    // Gegenstände.
+    if !a.gegenstaende.is_empty() {
+        h.push_str("<h4>Themen</h4>");
+        h.push_str(&tabellenkopf(&["Thema", "#Nennungen", "#Lob", "#neutral", "#gemischt", "#Kritik", "#Saldo (95 %)"]));
+        for g in a.gegenstaende.iter().take(GEGENSTAENDE_MAX) {
+            h.push_str(&tabellenzeile(&[
+                textzelle(&g.name),
+                format!("#{}", g.nennungen),
+                format!("#{}", g.positiv),
+                format!("#{}", g.neutral),
+                format!("#{}", g.gemischt),
+                format!("#{}", g.negativ),
+                format!("#{}", saldo_gegenstand(g)),
+            ]));
+        }
+        let _ = write!(h, r#"</tbody></table></div><p class="hinweis">Die {} häufigsten Themen. {}</p>"#, a.gegenstaende.len().min(GEGENSTAENDE_MAX), esc(&e.lob.lesehilfe));
+    }
+
+    // Zeitraum der Quellen.
+    if let Some(z) = &e.zeit {
+        let _ = write!(h, "<h4>Zeitraum der Quellen</h4><p>{}</p>", esc(&zeitraum_satz(&z.zeitraum)));
+        let teile = zeit_teile(&z.zeitraum);
+        if !teile.is_empty() {
+            h.push_str(&tabellenkopf(&["Teil", "#Textstellen", "#Lob (95 %)", "#Kritik (95 %)", "#Saldo (95 %)"]));
+            for (name, kz) in teile {
+                h.push_str(&tabellenzeile(&[
+                    textzelle(&name),
+                    format!("#{}", kz.bewertbar),
+                    format!("#{}", mit_intervall(&anteil_von(kz, Klasse::Positiv))),
+                    format!("#{}", mit_intervall(&anteil_von(kz, Klasse::Negativ))),
+                    format!("#{}", saldo_von(kz)),
+                ]));
+            }
+            h.push_str("</tbody></table></div>");
+        }
+    }
+    if let Some(z) = &a.zeitraum {
+        let _ = write!(h, "<h4>Verlauf je {}</h4>", z.einheit.name());
+        h.push_str(&tabellenkopf(&["Zeitraum", "#Textstellen", "#Lob (95 %)", "#Kritik (95 %)"]));
+        for p in z.punkte.iter().filter(|p| p.kennzahlen.bewertbar > 0) {
+            let kz = &p.kennzahlen;
+            let zeile = tabellenzeile(&[
+                esc(&p.bezeichnung),
+                format!("#{}", kz.bewertbar),
+                format!("#{}", mit_intervall(&anteil_von(kz, Klasse::Positiv))),
+                format!("#{}", mit_intervall(&anteil_von(kz, Klasse::Negativ))),
+            ]);
+            h.push_str(&if kz.bewertbar < WENIG { zeile.replacen("<tr>", r#"<tr class="blass">"#, 1) } else { zeile });
+        }
+        let _ = write!(h, r#"</tbody></table></div><p class="hinweis">{}</p>"#, esc(&zeit_hinweis(z)));
+    }
+
+    // Nach Gruppen.
+    if let Some(g) = &a.gruppen {
+        let _ = write!(h, "<h4>{}</h4>", esc(&gruppen_titel(g)));
+        h.push_str(&tabellenkopf(&["Gruppe", "#Beiträge", "#Textstellen", "#Lob (95 %)", "#Kritik (95 %)"]));
+        for x in &g.je_gruppe {
+            let kz = &x.kennzahlen;
+            h.push_str(&tabellenzeile(&[
+                textzelle(&x.gruppe),
+                format!("#{}", x.beitraege),
+                format!("#{}", kz.bewertbar),
+                format!("#{}", mit_intervall(&anteil_von(kz, Klasse::Positiv))),
+                format!("#{}", mit_intervall(&anteil_von(kz, Klasse::Negativ))),
+            ]));
+        }
+        let _ = write!(h, r#"</tbody></table></div><p class="hinweis">{}</p>"#, esc(&gruppen_hinweis(g)));
+    }
+}
+
+/// Wie gerechnet wird, und die Messungen des Verfahrens mit Namensnennung der Datensätze.
+fn methode_html(h: &mut String, p: &Projekt, a: &Analyse) {
+    h.push_str("<dl>");
     for (titel, text) in methode(p, a) {
         let _ = write!(h, "<dt>{titel}</dt><dd>{}</dd>", esc(&text));
     }
@@ -876,7 +1114,7 @@ fn weitere_html(h: &mut String, p: &Projekt, a: &Analyse, e: &crate::erzaehlung:
     // Referenzmessungen mit Namensnennung.
     let messungen: Vec<&crate::referenz::Referenzmessung> = a.verfahren.referenz.iter().chain(a.verfahren.weitere_referenzen.iter()).collect();
     if !messungen.is_empty() {
-        h.push_str("<h3>Referenzmessungen</h3>");
+        h.push_str("<h4>Referenzmessungen</h4>");
         h.push_str(&tabellenkopf(&["Datensatz", "Rolle", "#Texte", "#Makro-F1 (95 %)", "#Übereinstimmung (95 %)"]));
         for (i, m) in messungen.iter().enumerate() {
             h.push_str(&tabellenzeile(&[
@@ -897,107 +1135,10 @@ fn weitere_html(h: &mut String, p: &Projekt, a: &Analyse, e: &crate::erzaehlung:
         }
         let _ = write!(h, "{}</p>", esc(DATENSATZ_SATZ));
     }
+}
 
-    // Je Quelle.
-    h.push_str("<h3>Je Quelle</h3>");
-    h.push_str(&tabellenkopf(&["Quelle", "#Textstellen", "#Lob", "#neutral", "#gemischt", "#Kritik", "#nicht einordenbar", "#Saldo (95 %)"]));
-    for q in &a.je_quelle {
-        let kz = &q.kennzahlen;
-        h.push_str(&tabellenzeile(&[
-            textzelle(&q.titel),
-            format!("#{}", kz.abschnitte),
-            format!("#{}", anzahl(kz, Klasse::Positiv)),
-            format!("#{}", anzahl(kz, Klasse::Neutral)),
-            format!("#{}", anzahl(kz, Klasse::Gemischt)),
-            format!("#{}", anzahl(kz, Klasse::Negativ)),
-            format!("#{}", kz.nicht_beurteilbar),
-            format!("#{}", saldo_von(kz)),
-        ]));
-    }
-    h.push_str("</tbody></table></div>");
-
-    // Gegenstände.
-    if !a.gegenstaende.is_empty() {
-        h.push_str("<h3>Themen</h3>");
-        h.push_str(&tabellenkopf(&["Thema", "#Nennungen", "#Lob", "#neutral", "#gemischt", "#Kritik", "#Saldo (95 %)"]));
-        for g in a.gegenstaende.iter().take(GEGENSTAENDE_MAX) {
-            h.push_str(&tabellenzeile(&[
-                textzelle(&g.name),
-                format!("#{}", g.nennungen),
-                format!("#{}", g.positiv),
-                format!("#{}", g.neutral),
-                format!("#{}", g.gemischt),
-                format!("#{}", g.negativ),
-                format!("#{}", saldo_gegenstand(g)),
-            ]));
-        }
-        let _ = write!(
-            h,
-            r#"</tbody></table></div><p class="hinweis">Die {} häufigsten Themen; ein Thema zählt je Textstelle einmal.</p>"#,
-            a.gegenstaende.len().min(GEGENSTAENDE_MAX)
-        );
-    }
-
-    // Zeitraum der Quellen.
-    if let Some(z) = &e.zeit {
-        let _ = write!(h, "<h3>Zeitraum der Quellen</h3><p>{}</p>", esc(&zeitraum_satz(&z.zeitraum)));
-        let teile = zeit_teile(&z.zeitraum);
-        if !teile.is_empty() {
-            h.push_str(&tabellenkopf(&["Teil", "#Textstellen", "#Lob (95 %)", "#Kritik (95 %)", "#Saldo (95 %)"]));
-            for (name, kz) in teile {
-                h.push_str(&tabellenzeile(&[
-                    textzelle(&name),
-                    format!("#{}", kz.bewertbar),
-                    format!("#{}", mit_intervall(&anteil_von(kz, Klasse::Positiv))),
-                    format!("#{}", mit_intervall(&anteil_von(kz, Klasse::Negativ))),
-                    format!("#{}", saldo_von(kz)),
-                ]));
-            }
-            h.push_str("</tbody></table></div>");
-        }
-    }
-    if let Some(z) = &a.zeitraum {
-        let _ = write!(h, "<h3>Verlauf je {}</h3>", z.einheit.name());
-        h.push_str(&tabellenkopf(&["Zeitraum", "#Textstellen", "#Lob (95 %)", "#Kritik (95 %)"]));
-        for p in z.punkte.iter().filter(|p| p.kennzahlen.bewertbar > 0) {
-            let kz = &p.kennzahlen;
-            let zeile = tabellenzeile(&[
-                esc(&p.bezeichnung),
-                format!("#{}", kz.bewertbar),
-                format!("#{}", mit_intervall(&anteil_von(kz, Klasse::Positiv))),
-                format!("#{}", mit_intervall(&anteil_von(kz, Klasse::Negativ))),
-            ]);
-            h.push_str(&if kz.bewertbar < WENIG { zeile.replacen("<tr>", r#"<tr class="blass">"#, 1) } else { zeile });
-        }
-        let _ = write!(h, r#"</tbody></table></div><p class="hinweis">{}</p>"#, esc(&zeit_hinweis(z)));
-    }
-
-    // Nach Gruppen.
-    if let Some(g) = &a.gruppen {
-        let _ = write!(h, "<h3>{}</h3>", esc(&gruppen_titel(g)));
-        h.push_str(&tabellenkopf(&["Gruppe", "#Beiträge", "#Textstellen", "#Lob (95 %)", "#Kritik (95 %)"]));
-        for x in &g.je_gruppe {
-            let kz = &x.kennzahlen;
-            h.push_str(&tabellenzeile(&[
-                textzelle(&x.gruppe),
-                format!("#{}", x.beitraege),
-                format!("#{}", kz.bewertbar),
-                format!("#{}", mit_intervall(&anteil_von(kz, Klasse::Positiv))),
-                format!("#{}", mit_intervall(&anteil_von(kz, Klasse::Negativ))),
-            ]));
-        }
-        let _ = write!(h, r#"</tbody></table></div><p class="hinweis">{}</p>"#, esc(&gruppen_hinweis(g)));
-    }
-
-    // Begriffe.
-    h.push_str("<h3>Begriffe</h3><dl>");
-    for (titel, text) in begriffe(a) {
-        let _ = write!(h, "<dt>{titel}</dt><dd>{}</dd>", esc(&text));
-    }
-    h.push_str("</dl>");
-
-    // Quellen mit Prüfsummen.
-    h.push_str(r#"<h3>Quellen und Prüfsummen</h3><ol class="pruefsummen">"#);
+fn pruefsummen_html(h: &mut String, p: &Projekt) {
+    h.push_str(r#"<ol class="pruefsummen">"#);
     for q in &p.quellen {
         let herkunft = match (q.herkunft.as_ref().filter(|h| **h != q.titel), q.art) {
             (Some(x), QuellenArt::Adresse) if x.starts_with("http://") || x.starts_with("https://") => format!(r#" · <a href="{0}">{0}</a>"#, esc(x)),
@@ -1008,7 +1149,7 @@ fn weitere_html(h: &mut String, p: &Projekt, a: &Analyse, e: &crate::erzaehlung:
         let hinweise: String = q.hinweise.iter().map(|x| format!(r#"<br><span class="hinweis">{}</span>"#, esc(x))).collect();
         let _ = write!(h, "<li>{}{}{}<br><code>SHA-256 {}</code>{}</li>", esc(&q.titel), herkunft, angaben, esc(&q.sha256), hinweise);
     }
-    h.push_str("</ol></section>");
+    h.push_str("</ol>");
 }
 
 /// „1 Textstelle“, „3 Textstellen“
@@ -1062,7 +1203,7 @@ pub fn lizenz_adresse(lizenz: &str) -> Option<&'static str> {
 /// Was von den Datensätzen in der App steckt.
 pub const DATENSATZ_SATZ: &str = "Die App enthält keine Texte dieser Datensätze, nur die Ergebnisse der Messungen.";
 
-/// Fachbegriffe, kurz erklärt (für „Weitere Informationen“).
+/// Fachbegriffe, kurz erklärt.
 pub fn begriffe(a: &Analyse) -> Vec<(&'static str, String)> {
     let mut b = vec![
         ("Textstelle", "Ein Satz oder eine Zeile einer Quelle, die kleinste Einheit, die eingeordnet wird.".to_string()),
@@ -1211,7 +1352,7 @@ pub fn vorschau(p: &Projekt, a: &Analyse) -> Option<String> {
 pub fn methode(p: &Projekt, a: &Analyse) -> Vec<(&'static str, String)> {
     let v = &a.verfahren;
     let mut m = vec![
-        ("Modell", format!("{} {} ({}). {}", v.name, v.fassung, if v.belastbar { "belastbar" } else if v.vorlaeufig { "vorläufig" } else { "nicht belastbar" }, v.beschreibung)),
+        ("Verfahren", verfahren_text(v)),
         ("Textstellen", "Die Quellen werden an Satzenden und Zeilenumbrüchen in Textstellen zerlegt, ohne den Text zu verändern; Abkürzungen und Ordnungszahlen beenden keinen Satz.".into()),
         ("Kennzahlen", format!("Anteile beziehen sich auf die eingeordneten Textstellen. Die 95-%-Intervalle sind Wilson-Intervalle unter der Annahme unabhängiger Textstellen; da Sätze eines Texts zusammenhängen, sind sie eher zu schmal. Der Stimmungssaldo ist der Anteil Lob minus der Anteil Kritik (von −1 bis +1); sein 95-%-Intervall folgt aus den Wilson-Intervallen beider Anteile (MOVER-Methode nach Newcombe). „Mehr Lob als Kritik“ (oder umgekehrt) steht nur dort, wo dieses Intervall ganz über (oder unter) null liegt und mindestens {WERTEND_MIN} Textstellen loben oder kritisieren; sonst heißt es „kein deutlicher Unterschied“. Für Vergleiche zwischen Quellen, Gruppen und Zeiten gilt eine strengere Regel: Zwei Teile unterscheiden sich nur dann deutlich, wenn sich die 95-%-Intervalle ihrer Salden nicht überschneiden. Alle Grenzen sind nach außen gerundet.")),
         (
@@ -1223,9 +1364,15 @@ pub fn methode(p: &Projekt, a: &Analyse) -> Vec<(&'static str, String)> {
             },
         ),
         ("Wortwolke", crate::wortwolke::METHODE.into()),
-        ("Text des Berichts", "Die erzählenden Absätze entstehen nach festen Regeln aus den gezählten Ergebnissen; kein Sprachmodell formuliert sie. Derselbe Stand ergibt denselben Text. Zitate stehen im Wortlaut, nur Anführungszeichen ohne Gegenstück fallen weg, und lange Stellen sind mit „…“ gekürzt.".into()),
+        ("Text des Berichts", "Alle übrigen Absätze entstehen nach festen Regeln aus den gezählten Ergebnissen, ohne Sprachmodell. Derselbe Stand ergibt denselben Text. Zitate stehen im Wortlaut, nur Anführungszeichen ohne Gegenstück fallen weg, und lange Stellen sind mit „…“ gekürzt.".into()),
         ("Grenzen des Einsatzes", "Bewertet wird die in Texten ausgedrückte Haltung, nicht Menschen, ihre Gefühle oder Absichten.".into()),
     ];
+    if let Some(z) = p.zusammenfassung_zu(&a.pruefsummen) {
+        let i = m.iter().position(|(t, _)| *t == "Text des Berichts").unwrap_or(m.len());
+        m.insert(i, ("Worum es geht", zusammenfassung_text(z)));
+    } else if let Some(x) = m.iter_mut().find(|(t, _)| *t == "Text des Berichts") {
+        x.1 = x.1.replacen("Alle übrigen Absätze", "Alle Absätze", 1);
+    }
     if let Some(u) = crate::pruefung::uebereinstimmung(p, a) {
         m.insert(1, ("Prüfung von Hand", format!("{} Übersprungene Textstellen zählen nicht.", crate::pruefung::satz(&u))));
     }
@@ -1251,7 +1398,7 @@ pub fn methode(p: &Projekt, a: &Analyse) -> Vec<(&'static str, String)> {
         m.insert(1, ("Gemessene Güte", crate::referenz::satz(r, &v.weitere_referenzen)));
         if let Some(f) = crate::referenz::fehlerbild(r) {
             let i = m.iter().position(|(t, _)| *t == "Kennzahlen").map_or(m.len(), |i| i + 1);
-            m.insert(i, ("Fehler des Modells", f));
+            m.insert(i, ("Typische Fehler", f));
         }
     }
     if aus_dem_netz(p) {
@@ -1263,21 +1410,47 @@ pub fn methode(p: &Projekt, a: &Analyse) -> Vec<(&'static str, String)> {
     if a.abschnitte.iter().any(|x| x.datum.is_some()) {
         m.push(("Zeitraum der Quellen", ZEIT_SATZ.into()));
     }
-    if let Some(v) = erkennungsverfahren(p, Erkennungsart::Texterkennung) {
-        m.push(("Texterkennung", format!("Text aus Bildern und gescannten PDF-Seiten wurde per Texterkennung gelesen ({v}). Sie kann einzelne Zeichen oder Wörter falsch lesen; wie viele Wörter sie selbst als unsicher einstuft, steht bei der Quelle. Handschrift wird nicht gelesen.")));
+    if erkannt(p, Erkennungsart::Texterkennung) {
+        m.push(("Texterkennung", "Text aus Bildern und gescannten PDF-Seiten wurde per Texterkennung gelesen. Sie kann einzelne Zeichen oder Wörter falsch lesen; wie viele Wörter sie selbst als unsicher einstuft, steht bei der Quelle. Handschrift wird nicht gelesen.".into()));
     }
-    if let Some(v) = erkennungsverfahren(p, Erkennungsart::Abschrift) {
-        m.push(("Abschrift", format!("Aufnahmen wurden auf diesem Rechner abgeschrieben ({v}). Eine Spracherkennung lässt Stille, Musik und Geräusche aus, damit keine Sätze erfunden werden. Wer spricht, wird nicht unterschieden. Eine Abschrift kann Wörter falsch hören; Zitate aus Aufnahmen nennen deshalb die Stelle zum Nachhören.")));
+    if erkannt(p, Erkennungsart::Abschrift) {
+        m.push(("Abschrift", "Aufnahmen wurden auf dem eigenen Rechner abgeschrieben. Eine Spracherkennung lässt Stille, Musik und Geräusche aus, damit keine Sätze erfunden werden. Wer spricht, wird nicht unterschieden. Eine Abschrift kann Wörter falsch hören; Zitate aus Aufnahmen nennen deshalb die Stelle zum Nachhören.".into()));
     }
     m
 }
 
-/// Die verschiedenen Verfahren einer Art, mit denen Quellen erkannt wurden, durch „; “ getrennt.
-fn erkennungsverfahren(p: &Projekt, art: Erkennungsart) -> Option<String> {
-    let mut v: Vec<&str> = p.quellen.iter().filter_map(|q| q.erkennung.as_ref()).filter(|e| e.art == art).map(|e| e.verfahren.as_str()).collect();
-    v.sort_unstable();
-    v.dedup();
-    (!v.is_empty()).then(|| v.join("; "))
+/// Wurde eine Quelle auf diese Art erkannt (Texterkennung oder Abschrift)?
+fn erkannt(p: &Projekt, art: Erkennungsart) -> bool {
+    p.quellen.iter().filter_map(|q| q.erkennung.as_ref()).any(|e| e.art == art)
+}
+
+/// Wie die Textstellen eingeordnet werden. Welche Modelle rechnen, steht in keinem Bericht: Das
+/// sind Angaben zum System; die App hält sie zur Analyse fest (`VerfahrenInfo`).
+fn verfahren_text(v: &crate::modell::VerfahrenInfo) -> String {
+    let stand = if v.belastbar {
+        "belastbar"
+    } else if v.vorlaeufig {
+        "vorläufig"
+    } else {
+        "nicht belastbar"
+    };
+    const BELEG: &str = "Jede Wertung wird mit Thema, Richtung und wörtlichem Beleg genannt; sie zählt nur, wenn ihr Beleg in der Textstelle steht, und die Einordnung folgt aus den geprüften Belegen. Gleiche Textstellen werden einmal eingeordnet, und wer dieselben Quellen erneut analysiert, erhält dasselbe Ergebnis, weil unveränderte Textstellen übernommen werden. Die genauen Angaben zu den Sprachmodellen hält die App zur Analyse fest; sie werden auf Nachfrage genannt.";
+    if v.kennung.starts_with("sorgfalt:") {
+        format!("Sorgfaltsmodus ({stand}). Zwei Sprachmodelle verschiedener Hersteller auf dem eigenen Rechner prüfen sich gegenseitig. Das erste liest jede Textstelle zweimal, mit unterschiedlich angeordneter Anleitung, das zweite einmal. Sind sich alle drei Durchgänge einig, gilt das Urteil. Sonst denken beide Modelle vor der Antwort länger nach; kommen sie dann zum selben Urteil, gilt es, sonst bleibt die Textstelle strittig und zählt als nicht einordenbar. Eine Mehrheit gibt es nicht. {BELEG}")
+    } else if v.kennung.starts_with("sprachmodell:") {
+        format!("Einordnung durch ein Sprachmodell ({stand}). Ein Sprachmodell auf dem eigenen Rechner liest jede Textstelle für sich; gewählt wird stets die wahrscheinlichste Antwort, ohne Zufall. {BELEG}")
+    } else {
+        format!("{} ({stand}). {}", v.name, v.beschreibung)
+    }
+}
+
+/// Wie „Worum es geht“ entsteht und was daran geprüft ist.
+fn zusammenfassung_text(z: &crate::zusammenfassung::Zusammenfassung) -> String {
+    format!(
+        "Diesen Teil schreibt ein Sprachmodell auf dem eigenen Rechner, in drei Schritten. Erst liest es jede Quelle und hält Aussagen fest, jede mit einer wörtlichen Belegstelle; Aussagen, deren Stelle nicht im Text steht oder die eine fremde Zahl nennen, fallen weg. Daraus schreibt es den Text, und jeder Satz nennt die Aussagen, auf denen er beruht. Dann wird jeder Satz mit den Textstellen verglichen: Zahlen und Zitate nach festen Regeln, der Inhalt durch {}. Was nicht belegt ist, wird einmal neu gefasst und sonst weggelassen.{} Wie oft trotzdem ein Fehler bleibt, ist nicht gemessen; im Zweifel zählt die Quelle.",
+        if z.gegengelesen { "ein zweites Sprachmodell" } else { "das Sprachmodell selbst" },
+        if z.auszug { " Weil die Quellen sehr lang sind, wurden gleichmäßig verteilte Teile gelesen." } else { "" }
+    )
 }
 
 /// Sekunden als „1:05“ oder „1:02:03“.
@@ -1406,31 +1579,46 @@ pub(crate) fn abgerufen(q: &Quelle) -> String {
 }
 
 /// Der Bericht als Markdown (für Blogsysteme, die Markdown annehmen, und als reiner Text): vorne
-/// die Erzählung, hinten „Weitere Informationen“, wie im HTML-Bericht.
+/// die Erzählung, hinten die Einzelheiten, wie im HTML-Bericht.
 pub fn markdown(p: &Projekt, a: &Analyse, programm: &str) -> String {
     let e = crate::erzaehlung::erzaehlen(p, a);
     let k = &a.kennzahlen;
     let mut m = String::new();
-    let _ = writeln!(m, "# {}\n\n*{}*\n", md(&e.kopf.titel), md(&e.kopf.ueberzeile));
-    if let (Some(v), Some(z)) = (&e.kopf.vorschau, &e.kopf.kennzeichen) {
-        let _ = writeln!(m, "> **{z}.** {}\n", md(v));
-    }
-    let _ = writeln!(m, "**{}** {}\n\n{} *{}*\n", md(&e.kopf.antwort), md(&e.kopf.einordnung), md(&e.kopf.grundlage), md(&e.kopf.vorbehalt));
-    let _ = writeln!(m, "## {}\n", md(&e.kurz.ueberschrift));
-    for x in &e.kurz.absaetze {
-        let _ = writeln!(m, "{}\n", md(x));
+    let _ = writeln!(m, "# {}\n\n*{}*\n\n{}\n", md(&e.kopf.titel), md(&e.kopf.ueberzeile), md(&e.kopf.grundlage));
+
+    let nummern =
+        |q: &[crate::erzaehlung::Verweis]| if q.is_empty() { String::new() } else { format!(" \\[{}\\]", q.iter().map(|v| v.nummer.to_string()).collect::<Vec<_>>().join(", ")) };
+    if let Some(w) = &e.worum {
+        let titel = w.ueberschrift.as_ref().map_or_else(|| w.ueberzeile.clone(), |t| format!("{}: {t}", w.ueberzeile));
+        let _ = writeln!(m, "## {}\n\n**{}**{}\n", md(&titel), md(&w.einstieg.text), nummern(&w.einstieg.quellen));
+        for f in &w.eckdaten {
+            let _ = writeln!(m, "- {}: **{}**", md(&f.bezeichnung), md(&f.wert));
+        }
+        for k in &w.kapitel {
+            if let Some(t) = &k.titel {
+                let _ = writeln!(m, "\n### {}", md(t));
+            }
+            let _ = writeln!(m, "\n{}{}", md(&k.text), nummern(&k.quellen));
+        }
+        let _ = writeln!(m, "\n*{}*\n", md(&w.hinweis));
     }
 
     let b = &e.blick;
-    let _ = writeln!(m, "## {}\n\n{}\n", md(&b.ueberschrift), md(&b.erzaehlt));
+    if let Some(t) = &e.stimmung {
+        let _ = writeln!(m, "## {}\n", md(t));
+    }
+    let _ = writeln!(m, "**{}** {}\n", md(&e.kopf.antwort), md(&e.kopf.einordnung));
+    if let (Some(v), Some(z)) = (&e.kopf.vorschau_kurz, &e.kopf.kennzeichen) {
+        let _ = writeln!(m, "> **{z}.** {}\n", md(v));
+    }
+    if e.stimmung.is_none() {
+        let _ = writeln!(m, "## {}\n", md(&e.kurz.ueberschrift));
+    }
+    for x in &e.kurz.absaetze {
+        let _ = writeln!(m, "{}\n", md(x));
+    }
     for x in &b.kacheln {
         let _ = writeln!(m, "- **{}:** {} (Spanne {}, 95\u{a0}%; {})", md(&x.bezeichnung), md(&x.satz), md(&x.spanne), md(&x.gezaehlt));
-    }
-    if let Some(z) = &b.tacho {
-        let _ = writeln!(m, "\n{} {} (Saldo {}, 95-%-Intervall {}.)", md(&z.satz), md(&z.spanne_satz), md(&z.wert), md(&z.spanne));
-    }
-    if !b.nebenbei.is_empty() {
-        let _ = writeln!(m, "\n{}", md(&b.nebenbei.join(" ")));
     }
 
     for t in [&e.lob, &e.kritik].into_iter().filter(|t| !t.liste.is_empty()) {
@@ -1475,8 +1663,29 @@ pub fn markdown(p: &Projekt, a: &Analyse, programm: &str) -> String {
         let _ = writeln!(m, "\n*Gezählt: {}*", md(&z.grundlage()));
     }
 
+    let _ = writeln!(m, "\n## {}\n\n{}\n", md(&e.quellen.ueberschrift), md(&e.quellen.lesehilfe));
+    for q in &e.quellen.karten {
+        let mut teile = vec![md(&q.art)];
+        teile.extend(q.herkunft.iter().map(|h| md(h)));
+        teile.extend(q.angaben.iter().map(|x| md(x)));
+        teile.push(md(&q.zusammenfassung));
+        let nummer = q.nummer.map(|n| format!("\\[{n}\\] ")).unwrap_or_default();
+        let _ = writeln!(m, "- {nummer}**{}**: {}", md(&q.titel), teile.join(" · "));
+        for x in &q.hinweise {
+            let _ = writeln!(m, "  *{}*", md(x));
+        }
+    }
+
+    // Einzelheiten.
+    let _ = writeln!(m, "\n## {}\n\n{}", md(&e.weitere.ueberschrift), md(&e.weitere.lesehilfe));
+    if let Some(w) = e.worum.as_ref().filter(|w| !w.je_quelle.is_empty()) {
+        let _ = writeln!(m, "\n### Was jede Quelle sagt\n");
+        for q in &w.je_quelle {
+            let _ = writeln!(m, "- **{}**{}: {}", md(q.titel.as_deref().unwrap_or_default()), nummern(&q.quellen), md(&q.text));
+        }
+    }
     let en = &e.entwicklung;
-    let _ = writeln!(m, "\n## {}\n", md(&en.ueberschrift));
+    let _ = writeln!(m, "\n### {}\n", md(&en.ueberschrift));
     if let Some(t) = &en.erzaehlt {
         let _ = writeln!(m, "{}\n", md(t));
     }
@@ -1484,7 +1693,7 @@ pub fn markdown(p: &Projekt, a: &Analyse, programm: &str) -> String {
         let _ = writeln!(m, "- **{}**: {}", md(&z.titel), md(&z.zusammenfassung));
     }
     if let (Some(t), Some(g)) = (&en.gruppen, &a.gruppen) {
-        let _ = writeln!(m, "\n### {}\n", md(&t.ueberschrift));
+        let _ = writeln!(m, "\n#### {}\n", md(&t.ueberschrift));
         for x in &g.je_gruppe {
             let k = &x.kennzahlen;
             let _ = writeln!(
@@ -1498,48 +1707,44 @@ pub fn markdown(p: &Projekt, a: &Analyse, programm: &str) -> String {
         }
     }
     if let Some(z) = &e.zeit {
-        let _ = writeln!(m, "\n## {}\n\n{}\n\n*{}*", md(&z.ueberschrift), md(&z.erzaehlt), md(&z.anmerkung));
+        let _ = writeln!(m, "\n### {}\n\n{}\n\n*{}*", md(&z.ueberschrift), md(&z.erzaehlt), md(&z.anmerkung));
         for v in &z.vergleiche {
-            let _ = writeln!(m, "\n### {}\n", md(&v.ueberschrift));
+            let _ = writeln!(m, "\n#### {}\n", md(&v.ueberschrift));
             for x in &v.zeilen {
                 let _ = writeln!(m, "- **{}**: {}", md(&x.name), md(&x.zusammenfassung));
             }
         }
     }
 
-    let _ = writeln!(m, "\n## {}\n", md(&e.sicherheit.ueberschrift));
+    let _ = writeln!(m, "\n### {}\n", md(&e.sicherheit.ueberschrift));
     for x in &e.sicherheit.punkte {
         let _ = writeln!(m, "- **{}.** {}", md(&x.titel), md(&x.text));
     }
     let _ = writeln!(m, "\n**{}**", md(&e.sicherheit.schluss));
 
     let er = &e.erklaerung;
-    let _ = writeln!(m, "\n## {}\n\n{}\n", md(&er.ueberschrift), md(&er.einleitung));
+    let _ = writeln!(m, "\n### {}\n\n{}\n", md(&er.ueberschrift), md(&er.einleitung));
     for (i, s) in er.schritte.iter().enumerate() {
         let _ = writeln!(m, "{}. **{}.** {}", i + 1, md(&s.titel), md(&s.text));
     }
 
-    let _ = writeln!(m, "\n## {}\n\n{}\n", md(&e.quellen.ueberschrift), md(&e.quellen.lesehilfe));
-    for q in &e.quellen.karten {
-        let mut teile = vec![md(&q.art)];
-        teile.extend(q.herkunft.iter().map(|h| md(h)));
-        teile.extend(q.angaben.iter().map(|x| md(x)));
-        teile.push(md(&q.zusammenfassung));
-        let _ = writeln!(m, "- **{}**: {}", md(&q.titel), teile.join(" · "));
-        for x in &q.hinweise {
-            let _ = writeln!(m, "  *{}*", md(x));
-        }
+    let _ = writeln!(m, "\n### Was die Zahlen bedeuten\n\n{}", md(&b.erzaehlt));
+    if let Some(z) = &b.tacho {
+        let _ = writeln!(m, "\n{} {} (Saldo {}, 95-%-Intervall {}.)", md(&z.satz), md(&z.spanne_satz), md(&z.wert), md(&z.spanne));
     }
-
-    // Weitere Informationen.
-    let _ = writeln!(m, "\n## {}\n\n{}\n", md(&e.weitere.ueberschrift), md(&e.weitere.lesehilfe));
-    let _ = writeln!(m, "### Genaue Anteile\n\n| Einordnung | Textstellen | Anteil | 95-%-Intervall |\n|---|---:|---:|---:|");
+    if !b.nebenbei.is_empty() {
+        let _ = writeln!(m, "\n{}", md(&b.nebenbei.join(" ")));
+    }
+    let _ = writeln!(m, "\n### Genaue Anteile\n\n| Einordnung | Textstellen | Anteil | 95-%-Intervall |\n|---|---:|---:|---:|");
     for an in &k.anteile {
         let _ = writeln!(m, "| {} | {} | {} | {} |", an.klasse.anzeige(), an.anzahl, prozent(an.anteil), intervall_prozent(an.unten, an.oben));
     }
     let _ = writeln!(m, "\n{} {}", md(&ergebnissatz(k)), md(&genau_hinweis(k, crate::entscheidung::zaehlen(a))));
 
     let _ = writeln!(m, "\n### Methode\n");
+    if let (Some(v), Some(z)) = (&e.kopf.vorschau, &e.kopf.kennzeichen) {
+        let _ = writeln!(m, "> **{z}.** {}\n", md(v));
+    }
     for (titel, text) in methode(p, a) {
         let _ = writeln!(m, "**{titel}:** {}\n", md(&text));
     }
@@ -1626,12 +1831,12 @@ pub fn markdown(p: &Projekt, a: &Analyse, programm: &str) -> String {
         let _ = writeln!(m, "\n{}", gruppen_hinweis(g));
     }
 
-    let _ = writeln!(m, "\n### Begriffe\n");
+    let _ = writeln!(m, "\n### Fachbegriffe\n");
     for (titel, text) in begriffe(a) {
         let _ = writeln!(m, "**{titel}:** {}\n", md(&text));
     }
 
-    let _ = writeln!(m, "### Quellen und Prüfsummen\n");
+    let _ = writeln!(m, "### Prüfsummen der Quellen\n");
     for (i, q) in p.quellen.iter().enumerate() {
         let herkunft = q.herkunft.as_deref().filter(|h| *h != q.titel).map(|x| format!(" ({})", md(x))).unwrap_or_default();
         let angaben: String = quellenangaben(q).iter().map(|a| format!(", {}", md(a))).collect();
@@ -1714,8 +1919,8 @@ const CSV_TEXT_MAX: usize = 1000;
 /// „Ergebnis je Beitrag“ als CSV (UTF-8 mit BOM, Semikolon, für Tabellenprogramme): eine Zeile je
 /// Tabellenzeile, bei anderen Quellen eine je Quelle.
 pub fn ergebnis_csv(p: &Projekt, a: &Analyse) -> String {
-    let mut c = String::from("\u{feff}Quelle;Zeile;Datum;Gruppe;Ergebnis;Textstellen;Lob;neutral;Kritik;gemischt;nicht einordenbar;Text;Modell\r\n");
-    let verfahren = format!("{} {}{}", a.verfahren.name, a.verfahren.fassung, kennzeichen(&a.verfahren).map(|z| format!(" ({z})")).unwrap_or_default());
+    let mut c = String::from("\u{feff}Quelle;Zeile;Datum;Gruppe;Ergebnis;Textstellen;Lob;neutral;Kritik;gemischt;nicht einordenbar;Text;Kennzeichnung\r\n");
+    let stand = kennzeichen(&a.verfahren).unwrap_or_default();
     let mut zeile_schreiben = |quelle: &str, nr: Option<usize>, datum: Option<&str>, gruppe: Option<&str>, klassen: &[Klasse], text: &str| {
         let z = |k: Klasse| klassen.iter().filter(|x| **x == k).count().to_string();
         let felder = [
@@ -1731,7 +1936,7 @@ pub fn ergebnis_csv(p: &Projekt, a: &Analyse) -> String {
             z(Klasse::Gemischt),
             z(Klasse::NichtBeurteilbar),
             csv_feld(text),
-            csv_feld(&verfahren),
+            stand.to_string(),
         ];
         c.push_str(&felder.join(";"));
         c.push_str("\r\n");
@@ -1829,7 +2034,7 @@ mod tests {
         assert!(zeilen[3].contains(r#";"'=Formel; mit ""Zitat""";"#), "{}", zeilen[3]);
         assert!(zeilen[4].contains(";gemischt;2;0;0;1;1;0;"), "{}", zeilen[4]);
         assert!(zeilen[41].starts_with("Notiz;;;;Lob;1;"), "{}", zeilen[41]);
-        assert!(zeilen[41].ends_with("(Vorschau)"));
+        assert!(zeilen[41].ends_with(";Vorschau"), "{}", zeilen[41]);
     }
 
     #[test]
@@ -1838,11 +2043,10 @@ mod tests {
         let z = a.zeitraum.as_ref().unwrap();
         assert!(z.punkte.len() >= 2);
         let h = html(&p, &a, "Sentimental 0.3.0");
-        // Vorne der Verlauf mit Lesehilfe, hinten die Tabellen.
-        assert!(h.contains("<h2>Aus welcher Zeit die Quellen stammen</h2>") && h.contains(r#"class="zeitbild""#));
-        assert!(h.contains(r#"<h3 class="unterteil">Nach „Standort“</h3>"#));
-        assert!(h.contains("<h3>Zeitraum der Quellen</h3>") && h.contains("<h3>Verlauf je ") && h.contains("<h3>Nach „Standort“</h3>"));
-        assert!(h.find(r#"class="zeitbild""#) < h.find("<h2>Weitere Informationen</h2>"));
+        // Verlauf, Gruppen und Tabellen stehen in Boxen unter „Einzelheiten“.
+        assert!(h.contains("<summary><h3>Aus welcher Zeit die Quellen stammen</h3>") && h.contains(r#"class="zeitbild""#));
+        assert!(h.contains("<h4>Zeitraum der Quellen</h4>") && h.contains("<h4>Verlauf je ") && h.matches("<h4>Nach „Standort“</h4>").count() == 2);
+        assert!(h.find("<h2>Einzelheiten</h2>") < h.find(r#"class="zeitbild""#));
         assert!(h.contains("Blatt „Antworten“ · 40 Zeilen · Text aus „Antwort“, Datum aus „Datum“, Gruppe aus „Standort“"), "{h}");
         assert!(h.contains("Excel-Tabelle"));
         assert!(h.contains(TABELLEN_SATZ) && h.contains("ISO 8601"));
@@ -1884,18 +2088,17 @@ mod tests {
         assert_eq!(fundstelle(&p2, notiz).as_deref(), Some("Notiz"));
         assert_eq!(fundstelle(&p, &Abschnitt { zeit: None, zeile: Some(7), ..a.abschnitte[1].clone() }).as_deref(), Some("interview.mp3, Zeile 7"));
         let m = methode(&p, &a);
-        assert!(m.iter().any(|(t, x)| *t == "Abschrift" && x.contains("Whisper Small") && x.contains("nicht unterschieden")));
+        assert!(m.iter().any(|(t, x)| *t == "Abschrift" && x.contains("auf dem eigenen Rechner abgeschrieben") && x.contains("nicht unterschieden")));
         assert!(!m.iter().any(|(t, _)| *t == "Texterkennung"));
         assert!(html(&p, &a, "x").contains("<cite>interview.mp3, bei 1:05</cite>"));
         assert!(crate::typst::bericht(&p, &a, "x").contains(r"interview\.mp3\, bei 1\:05"));
         assert!(markdown(&p, &a, "x").contains("Audio (MP3)"));
-        // Gleiche Verfahren werden einmal genannt.
-        for name in ["a.png", "b.png"] {
-            let q = p.quelle_hinzufuegen(QuellenArt::Datei, name, "Ein Schild.", None).unwrap();
-            q.erkennung = Some(Erkennung { art: Erkennungsart::Texterkennung, verfahren: "Tesseract 5.5.5".into() });
+        let q = p.quelle_hinzufuegen(QuellenArt::Datei, "a.png", "Ein Schild.", None).unwrap();
+        q.erkennung = Some(Erkennung { art: Erkennungsart::Texterkennung, verfahren: "Tesseract 5.5.5".into() });
+        assert!(methode(&p, &a).iter().any(|(t, _)| *t == "Texterkennung"));
+        for text in alle_formate(&p, &a) {
+            assert!(!text.contains("Whisper") && !text.contains("whisper") && !text.contains("Tesseract"), "kein Bericht nennt die Programme");
         }
-        let t = methode(&p, &a).into_iter().find(|(t, _)| *t == "Texterkennung").unwrap().1;
-        assert_eq!(t.matches("Tesseract").count(), 1, "{t}");
         assert_eq!((zeitangabe(3723.4), zeitangabe(59.6), zeitangabe(-1.0)), ("1:02:03".into(), "1:00".into(), "0:00".into()));
     }
 
@@ -1930,11 +2133,19 @@ mod tests {
         // Schrift eingebettet, dunkler Modus, Reihenfolge der goldenen Regel.
         assert!(h.contains("@font-face{font-family:\"Open Sans\";font-style:normal;font-weight:800") && h.contains("prefers-color-scheme:dark"));
         let stelle = |x: &str| h.find(x).unwrap_or_else(|| panic!("{x} fehlt"));
-        assert!(stelle("<h2>Auf einen Blick</h2>") < stelle("<h2>Stimmen aus den Texten</h2>"));
-        assert!(stelle("<h2>Stimmen aus den Texten</h2>") < stelle("Kurz erklärt"));
-        assert!(stelle("Kurz erklärt") < stelle("<h2>Quellen</h2>"));
-        assert!(stelle("<h2>Quellen</h2>") < stelle("<h2>Weitere Informationen</h2>"));
-        assert!(stelle("<h2>Weitere Informationen</h2>") < stelle("<h3>Methode</h3>"));
+        assert!(stelle("<h2>Kurz gesagt</h2>") < stelle(r#"<div class="kacheln">"#));
+        assert!(stelle(r#"<div class="kacheln">"#) < stelle("<h2>Stimmen aus den Texten</h2>"));
+        assert!(stelle("<h2>Stimmen aus den Texten</h2>") < stelle("<h2>Quellen</h2>"));
+        assert!(stelle("<h2>Quellen</h2>") < stelle("<h2>Einzelheiten</h2>"));
+        // Alles Weitere steht in Boxen, die beim Öffnen des Berichts zu sind.
+        let hinten = &h[stelle("<h2>Einzelheiten</h2>")..];
+        for titel in
+            ["Wie sicher ist das?", "Kurz erklärt: Was ist eine Sentimentanalyse?", "Genaue Zahlen", "Methode und gemessene Güte", "Fachbegriffe", "Prüfsummen der Quellen"]
+        {
+            assert!(hinten.contains(&format!("<summary><h3>{titel}</h3>")), "{titel}");
+        }
+        assert!(!h.contains("<details open") && h.matches("<details").count() == h.matches("</details>").count());
+        assert!(!h.contains("Worum es geht"), "ohne Zusammenfassung beginnt der Bericht mit der Antwort");
         // Wortwolke mit Legende, dunklen Farben und Tabelle.
         let mut p2 = Projekt::neu("Kuchen").unwrap();
         p2.quelle_hinzufuegen(QuellenArt::Eingabe, "Notiz", "Der Kuchen war lecker.\nDer Kuchen war wieder lecker.\nDer Kuchen war lecker.", None).unwrap();
@@ -1997,7 +2208,81 @@ mod tests {
             assert!(text.contains("Gemessene Güte") && text.contains("Konsens"), "{text}");
             assert!(text.contains("Vorläufig.") && !text.contains("**Vorschau.**") && !text.contains("<strong>Vorschau.</strong>") && !text.contains("*Vorschau.*"), "{text}");
         }
-        assert!(ergebnis_csv(&p, &b).contains("(Vorläufig)"));
+        assert!(ergebnis_csv(&p, &b).contains(";Vorläufig\r\n"));
+    }
+
+    /// Derselbe Bericht in jedem Format, das die App speichert.
+    fn alle_formate(p: &Projekt, a: &Analyse) -> Vec<String> {
+        let mut alle = vec![html(p, a, "x"), html_fuer_app(p, a), markdown(p, a, "x"), ergebnis_csv(p, a), crate::typst::bericht(p, a, "x"), crate::typst::kurzfassung(p, a, "x")];
+        alle.extend(crate::typst::bilder(p, a, "x").into_iter().map(|b| b.quelltext));
+        alle
+    }
+
+    /// Welche Modelle gerechnet haben, sind Angaben zum System: Sie stehen in keinem Bericht,
+    /// auch nicht bei Analysen aus früheren Fassungen.
+    #[test]
+    fn kein_bericht_nennt_ein_modell() {
+        let (p, a) = beispiel();
+        let k = &crate::sprachmodell::KATALOG;
+        let mut verfahren = vec![crate::sorgfalt::verfahren_info((k[0].name, k[0].sha256), (k[1].name, k[1].sha256))];
+        verfahren.extend(k.iter().map(|m| crate::sprachmodell::verfahren_info(m.name, m.sha256)));
+        for v in verfahren {
+            let b = Analyse { verfahren: v, ..a.clone() };
+            for text in alle_formate(&p, &b) {
+                for name in ["Gemma", "Qwen", "Ministral", "Mistral", "llama.cpp", "Q4_K", k[0].sha256, k[1].sha256] {
+                    assert!(!text.contains(name), "{}: „{name}“ steht im Bericht", b.verfahren.kennung);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn worum_es_geht_steht_am_anfang() {
+        use crate::zusammenfassung::{Eckdatum, Kapitel, Quellenkern, Satz, Zusammenfassung};
+        let mut p = Projekt::neu("Derby").unwrap();
+        p.quelle_hinzufuegen(QuellenArt::Eingabe, "Spielbericht", "Rheinau gewann 3:2. Das Spiel war hervorragend.", None).unwrap();
+        p.quelle_hinzufuegen(QuellenArt::Eingabe, "Stimmen <Kurve>", "Der Torwart war leider schlecht.", None).unwrap();
+        let a = crate::analysieren(&p, &DemoWortliste);
+        let ohne = html(&p, &a, "x");
+        assert!(!ohne.contains("Worum es geht") && ohne.contains("<h2>Kurz gesagt</h2>"));
+        let (eins, zwei) = (p.quellen[0].id.clone(), p.quellen[1].id.clone());
+        let satz = |text: &str, q: &[&String]| Satz { text: text.into(), quellen: q.iter().map(|x| x.to_string()).collect() };
+        p.zusammenfassung = Some(Zusammenfassung {
+            fassung: crate::zusammenfassung::FASSUNG.into(),
+            ueberschrift: "Rheinau dreht das Derby".into(),
+            einstieg: vec![satz("Rheinau gewann 3:2.", &[&eins])],
+            eckdaten: vec![Eckdatum { was: "Endstand".into(), wert: "3:2".into(), quellen: vec![eins.clone()] }],
+            kapitel: vec![Kapitel { titel: "Ärger um den Torwart".into(), saetze: vec![satz("Die Kurve ist <unzufrieden>.", &[&zwei, &eins])] }],
+            quellen: vec![Quellenkern { quelle_id: zwei.clone(), text: "Kritik am Torwart.".into() }],
+            auszug: false,
+            gegengelesen: true,
+            pruefsummen: a.pruefsummen.clone(),
+        });
+        let h = html(&p, &a, "x");
+        let stelle = |x: &str| h.find(x).unwrap_or_else(|| panic!("{x} fehlt"));
+        assert!(stelle("<h1>Derby</h1>") < stelle(r#"<h2 data-inhalt="Worum es geht">Rheinau dreht das Derby</h2>"#));
+        assert!(stelle("Rheinau dreht das Derby") < stelle("<h2>Und wie wird darüber geschrieben?</h2>"));
+        assert!(stelle("<h2>Und wie wird darüber geschrieben?</h2>") < stelle(r#"class="antwort""#));
+        assert!(h.contains("&lt;unzufrieden&gt;") && !h.contains("<unzufrieden>"));
+        // Die Nummern verweisen auf die Karten der Quellen und stehen in ihrer Reihenfolge.
+        assert!(
+            h.contains(r##"<a class="qn" href="#quelle-1" title="Quelle 1: Spielbericht">1</a><a class="qn" href="#quelle-2" title="Quelle 2: Stimmen &lt;Kurve&gt;">2</a>"##),
+            "{h}"
+        );
+        assert!(h.contains(r#"id="quelle-1""#) && h.contains(r#"id="quelle-2""#));
+        assert!(h.contains("<summary><h3>Was jede Quelle sagt</h3>") && !h.contains("Kurz gesagt"));
+        for text in [markdown(&p, &a, "x"), crate::typst::bericht(&p, &a, "x"), crate::typst::kurzfassung(&p, &a, "x")] {
+            assert!(text.contains("Rheinau dreht das Derby") && text.contains("Ärger um den Torwart") && text.contains("Endstand"), "{text}");
+        }
+        assert!(methode(&p, &a).iter().any(|(t, x)| *t == "Worum es geht" && x.contains("ein zweites Sprachmodell")));
+        // Vor der Analyse zeigt die App schon die Zusammenfassung, ohne Verweise auf spätere Teile.
+        let vorab = vorab_fuer_app(&p).unwrap();
+        assert!(vorab.contains("Rheinau dreht das Derby") && vorab.contains("Kritik am Torwart.") && !vorab.contains("#quelle-") && !vorab.contains("kleinen Zahlen"));
+        assert!(!p.zusammenfassung_noetig());
+        // Geänderte Quellen: Die alte Zusammenfassung passt nicht mehr und fehlt im Bericht.
+        let mut b = a.clone();
+        b.pruefsummen[0].1 = "anders".into();
+        assert!(!html(&p, &b, "x").contains("Rheinau dreht das Derby"));
     }
 
     #[test]

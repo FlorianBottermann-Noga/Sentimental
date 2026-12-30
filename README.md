@@ -1,13 +1,13 @@
 # Sentimental
 
-**Wie wird über ein Thema geschrieben?** Sentimental liest Texte, zeigt, was gelobt und was
-kritisiert wird, und schreibt daraus einen Bericht, den jeder versteht. Alles läuft auf deinem
-eigenen Rechner, kein Text verlässt ihn.
+**Worum geht es, und wie wird darüber geschrieben?** Sentimental liest Texte, fasst sie zusammen,
+zeigt, was gelobt und was kritisiert wird, und macht daraus einen Bericht, den jeder versteht. Alles
+läuft auf deinem eigenen Rechner, kein Text verlässt ihn.
 
 Kostenlos für Privatleute, Schulen, Behörden und gemeinnützige Organisationen. Für Windows und
 Linux, auf Deutsch.
 
-![Ein Bericht: die Frage als Überschrift, die Antwort in einem Satz, daneben der Stimmungstacho](docs/bilder/bericht.png)
+![Ein Bericht: die Frage als Überschrift, darunter „Worum es geht“ mit Schlagzeile, den wichtigsten Angaben und der Geschichte in kurzen Kapiteln](docs/bilder/bericht.png)
 
 ## Installieren
 
@@ -61,7 +61,8 @@ arbeitet sie ohne Internet; nur Webseiten holt sie, wenn du es möchtest.
 2. **Quellen hinzufügen:** Texte, PDF, Word, Tabellen, Webseiten, Bilder, Scans, Audio und Video
 3. **Analysieren.** Die App lässt sich Zeit, etwa zwei Minuten je Textstelle, und arbeitet im
    Hintergrund. Du kannst jederzeit anhalten und später weitermachen.
-4. **Bericht lesen und speichern,** als PDF, HTML oder Bild, zum Beispiel für einen Blogbeitrag
+4. **Bericht lesen und speichern,** als PDF, HTML oder Bild, zum Beispiel für einen Blogbeitrag. Er
+   beginnt mit einer Zusammenfassung der Quellen; Zahlen und Methode stehen in Boxen zum Aufklappen
 
 Mehr steht im [Handbuch](docs/HANDBUCH.md), das auch in der App steckt (Taste F1).
 
@@ -82,6 +83,10 @@ In einem Test mit 231 deutschen Tweets, bei denen sich zwei Fachleute einig ware
 Verfahren in **79 %** der Fälle dasselbe Urteil (95-%-Intervall 72–85 %); bei 89 % der Texte legte es
 sich fest. Das Ziel von 80 % ist damit knapp verfehlt. Deshalb steht über jedem Bericht „Vorläufig“,
 und jede Zahl nennt ihre Unsicherheit. Ein Bericht ist eine Lesart der Quellen, kein Beweis.
+
+Auch die Zusammenfassung am Anfang schreibt eine KI. Jeder Satz wird mit den Textstellen verglichen,
+auf die er sich beruft; was dort nicht steht, fällt weg. Ob die Quellen recht haben, prüft die App
+nicht.
 
 Die App bewertet Texte, nicht Menschen. Sie erkennt keine Gefühle und bildet keine Kennzahlen zu
 einzelnen Personen.

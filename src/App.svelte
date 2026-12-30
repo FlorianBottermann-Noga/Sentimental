@@ -90,15 +90,18 @@
   let grafikenVon: string | null = null;
   const grafikenErneut = () => (grafikVersuch += 1);
   // Neu schreiben nur, wenn sich etwas ändert, das im Bericht steht: Analyse, Zählung (etwa durch
-  // Entscheidungen im Training), Name, Frage, Stichtag oder ein Datum.
+  // Entscheidungen im Training), Name, Frage, Stichtag, ein Datum oder die Zusammenfassung.
   const grafikStand = $derived.by(() => {
     const p: Projekt | null = projekt;
+    const worum = p?.zusammenfassung?.ueberschrift ?? "";
+    // Vor der ersten Analyse gibt es höchstens „Worum es geht“ zu lesen.
+    if (p && !p.analyse && p.zusammenfassung) return [p.id, worum, ...p.quellen.map((q) => q.id)].join("|");
     if (!p?.analyse) return null;
     const a = p.analyse;
     const zaehlung = a.kennzahlen.anteile.map((x) => x.anzahl).join(",");
     const entschieden = a.abschnitte.filter((x) => x.entscheid).length;
     const zeit = [p.stichtag?.name, p.stichtag?.datum, ...p.quellen.map((q) => q.datum)].join(",");
-    return [p.id, a.erstellt, a.beispiele, zaehlung, entschieden, p.name, p.frage, zeit].join("|");
+    return [p.id, a.erstellt, a.beispiele, zaehlung, entschieden, p.name, p.frage, zeit, worum].join("|");
   });
   $effect(() => {
     const stand = grafikStand;
@@ -121,6 +124,11 @@
     return () => {
       gueltig = false;
     };
+  });
+  /** „Worum es geht“ zur offenen Analyse, solange ihre erste Auswertung noch aussteht. */
+  const vorab = $derived.by(() => {
+    const [p, g]: [Projekt | null, Grafiken | null] = [projekt, grafiken];
+    return p && !p.analyse ? (g?.bericht ?? null) : null;
   });
   /** Dateien werden gerade über das Fenster gezogen. */
   let ziehen = $state(false);
@@ -319,13 +327,39 @@
     await listeLaden();
   }
 
+  /** Schreibt „Worum es geht“ für einen Bericht nach, dem es fehlt (im Hintergrund wie eine Analyse). */
+  async function zusammenfassen() {
+    if (!projekt || laufend) return;
+    const { id, name } = projekt;
+    laufBeginnt(id, name);
+    meldung = null;
+    let fehler: unknown = null;
+    try {
+      const p = await api.zusammenfassen(id);
+      if (projekt?.id === id) projekt = p;
+    } catch (e) {
+      fehler = e;
+    }
+    const angehalten = laufEndet();
+    if (fehler === null) melden("info", `Die Zusammenfassung zu „${name}“ steht jetzt am Anfang des Berichts.`);
+    else melden(angehalten ? "info" : "fehler", `„${name}“: ${fehlertext(fehler)}`);
+    await listeLaden();
+  }
+
+  /** Die Zusammenfassung ist fertig, die Auswertung läuft noch: Zu lesen gibt es sie schon jetzt. */
+  async function zusammenfassungZeigen(id: string) {
+    if (projekt?.id !== id) return;
+    const p = await api.projektLaden(id).catch(() => null);
+    if (p && projekt?.id === id) projekt = p;
+  }
+
   /**
    * Wurde die Oberfläche neu geladen, rechnet der Kern weiter, aber niemand wartet mehr auf das
    * Ergebnis. Dann übernimmt die App den Lauf: Fortschritt und „Anhalten“ gehen wieder, das Ende
    * erkennt sie durch Nachfragen.
    */
   async function laufUebernehmen(id: string) {
-    const ergebnis = (p: Projekt | null) => JSON.stringify([p?.analyse?.erstellt, p?.analyse?.beispiele]);
+    const ergebnis = (p: Projekt | null) => JSON.stringify([p?.analyse?.erstellt, p?.analyse?.beispiele, p?.zusammenfassung?.ueberschrift]);
     const lesen = () => api.projektLaden(id).catch(() => null);
     const name = leiste.analysen.find((a) => a.id === id)?.name ?? "Analyse";
     laufBeginnt(id, name);
@@ -362,6 +396,7 @@
     let abmelden: (() => void) | undefined;
     let fortschrittAb: (() => void) | undefined;
     let schrittAb: (() => void) | undefined;
+    let worumAb: (() => void) | undefined;
     let einlesenAb: (() => void) | undefined;
     let modellAb: (() => void) | undefined;
     (async () => {
@@ -395,6 +430,9 @@
     })
       .then((f) => (schrittAb = f))
       .catch(() => {});
+    listen<string>("analyse-zusammenfassung", (e) => zusammenfassungZeigen(e.payload))
+      .then((f) => (worumAb = f))
+      .catch(() => {});
     listen<EinleseFortschritt>("einlesen-fortschritt", (e) => (einlesen = e.payload))
       .then((f) => (einlesenAb = f))
       .catch(() => {});
@@ -422,7 +460,7 @@
       // Außerhalb der App (etwa in einer Vorschau im Browser) gibt es kein Ziehen von Dateien.
     }
     return () => {
-      (abmelden?.(), fortschrittAb?.(), schrittAb?.(), einlesenAb?.(), modellAb?.());
+      (abmelden?.(), fortschrittAb?.(), schrittAb?.(), worumAb?.(), einlesenAb?.(), modellAb?.());
       SCHMAL.removeEventListener("change", breite);
       window.removeEventListener("keydown", neuladenSperren, true);
       window.removeEventListener("contextmenu", kontextmenueSperren);
@@ -872,6 +910,12 @@
   }
 </script>
 
+{#snippet quellenOben()}
+  {#key offenNr}
+    <Quellen projekt={projekt ?? OHNE_QUELLEN} beschaeftigt={gesperrt} {textHinzufuegen} {dateienHinzufuegen} {adresseHinzufuegen} entfernen={quelleEntfernen} {datumSetzen} {stichtagSetzen} />
+  {/key}
+{/snippet}
+
 {#snippet berichtSpeichern(klasse: string)}
   <Menue beschriftung="Bericht speichern" titel="" {klasse} buendig="links" eintraege={berichtMenue} aus={beschaeftigt}>
     {#snippet knopf()}<span class="menueknopf">Bericht speichern <Symbol name="pfeil" groesse={14} /></span>{/snippet}
@@ -968,11 +1012,7 @@
         </header>
 
         <!-- Vor der ersten Analyse stehen die Quellen oben; danach im Reiter „Quellen“, damit das Ergebnis vorne steht. -->
-        {#if !projekt?.analyse}
-          {#key offenNr}
-            <Quellen projekt={projekt ?? OHNE_QUELLEN} beschaeftigt={gesperrt} {textHinzufuegen} {dateienHinzufuegen} {adresseHinzufuegen} entfernen={quelleEntfernen} {datumSetzen} {stichtagSetzen} />
-          {/key}
-        {/if}
+        {#if !projekt?.analyse && !vorab}{@render quellenOben()}{/if}
 
         {#if modellFehlt && modelle.stand}
           {@const s = modelle.stand.sorgfalt}
@@ -1022,13 +1062,13 @@
               <div class="lauf" role="status" aria-live="polite">
                 {#if schritt}
                   <div class="lauf-kopf klein">
-                    <span class="schritt">Schritt {schritt.nummer} von {schritt.von}</span>
-                    <span class="lauf-text">{schritt.laedt ? `${schritt.text}: Modell wird geladen …` : schritt.gesamt > 0 ? `${schritt.text} · ${zahl(schritt.fertig)} von ${zahl(schritt.gesamt)}` : schritt.text}</span>
+                    {#if schritt.von > 1}<span class="schritt">Schritt {schritt.nummer} von {schritt.von}</span>{/if}
+                    <span class="lauf-text">{schritt.laedt ? `${schritt.text}: Modell wird geladen …` : schritt.gesamt > 1 ? `${schritt.text} · ${zahl(schritt.fertig)} von ${zahl(schritt.gesamt)}` : schritt.text}</span>
                   </div>
                   <progress max="1" value={schritt.anteil} aria-label="Fortschritt der Analyse"></progress>
                   <span class="leise-text mini">
                     {schritt.restSekunden === null ? "Restzeit wird geschätzt …" : schritt.restSekunden > 0 ? `Noch ${dauer(schritt.restSekunden)}.` : "Gleich fertig."}
-                    {schritt.von === 4 && schritt.nummer > 2 && !schritt.laedt && schritt.fertig < schritt.gesamt && schritt.gesamt > 1 ? "Mehrere Stellen werden zugleich durchdacht, die Antworten kommen gesammelt. " : ""}Die Analyse läuft
+                    {schritt.denkt && !schritt.laedt && schritt.fertig < schritt.gesamt && schritt.gesamt > 1 ? "Mehrere Stellen werden zugleich durchdacht, die Antworten kommen gesammelt. " : ""}Die Analyse läuft
                     im Hintergrund; du kannst weiterarbeiten. Anhalten sichert alles bisher Gerechnete.
                   </span>
                 {:else if analyse && analyse.gesamt > 0}
@@ -1070,6 +1110,13 @@
           </div>
         {/if}
 
+        <!-- „Worum es geht“ ist lange vor der Auswertung fertig. -->
+        {#if vorab}
+          <Bericht html={vorab} vorab melden={(t) => melden("info", t)} />
+          <p class="leise-text klein">{hierLaeuft ? "Wie darüber geschrieben wird, folgt hier, sobald die Auswertung fertig ist." : "Wie darüber geschrieben wird, zeigt die Analyse."}</p>
+          {@render quellenOben()}
+        {/if}
+
         {#if projekt?.analyse}
           {@const a = projekt.analyse}
           <div class="reiter" role="tablist" aria-label="Ansichten">
@@ -1098,6 +1145,8 @@
                   erneut={grafikenErneut}
                   strittig={a.abschnitte.filter(istStrittig).length}
                   entscheiden={aktuell ? () => (ansicht = "training") : undefined}
+                  worumFehlt={!!grafiken?.worumFehlt && !modellFehlt && !laufend}
+                  {zusammenfassen}
                   melden={(t) => melden("info", t)}
                 />
               {:else if ansicht === "themen"}

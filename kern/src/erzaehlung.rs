@@ -1,17 +1,19 @@
 //! Die Erzählung einer Analyse: alle Texte und Daten des vorderen Teils eines Berichts, einmal
 //! berechnet.
 //!
-//! Berichte haben zwei Teile. Vorne steht ein Text zum Lesen, den jeder versteht: die Antwort in
-//! einem Satz, „Kurz gesagt“, ein Tacho, natürliche Häufigkeiten („etwa 4 von 10 Textstellen
-//! loben“), was gelobt und was kritisiert wird, wo die Texte uneins sind, Stimmen aus den
-//! Texten, die Wortwolke, der Vergleich der Quellen, der Zeitraum der Quellen, „Wie sicher ist
-//! das?“, eine kurze Erklärung und die Quellen. Jeder Teil beginnt mit einem Absatz in Worten
-//! (`erzaehlt`), dann folgt das Bild dazu. Hinten stehen unter „Weitere Informationen“ alle
-//! Einzelheiten für Fachleute (siehe [`crate::bericht`]).
+//! Ein Bericht ist zuerst ein Text zum Lesen, den jeder versteht. Er beginnt mit „Worum es geht“,
+//! dem Inhalt der Quellen ([`crate::zusammenfassung`]). Dann folgt, wie darüber geschrieben wird:
+//! die Antwort in einem Satz, ein Tacho, „Kurz gesagt“, natürliche Häufigkeiten („etwa 4 von 10
+//! Textstellen loben“), was gelobt und was kritisiert wird, wo die Texte uneins sind, Stimmen
+//! aus den Texten, die Wortwolke und die Quellen. Alles Weitere steht unter „Einzelheiten“, im
+//! HTML-Bericht und in der App in Feldern zum Aufklappen: der Vergleich der Quellen, ihr
+//! Zeitraum, „Wie sicher ist das?“, eine kurze Erklärung, genaue Zahlen und die Methode (siehe
+//! [`crate::bericht`]).
 //!
-//! Die Absätze schreibt kein Sprachmodell: Sie entstehen nach festen Regeln aus den gezählten
-//! Ergebnissen. So steht in jedem Satz nur, was die Zahlen tragen, und derselbe Stand ergibt
-//! denselben Text.
+//! „Worum es geht“ formuliert ein Sprachmodell, das nur Belegtes schreiben darf. Alle anderen
+//! Absätze entstehen hier nach festen Regeln aus den gezählten Ergebnissen: In jedem Satz steht
+//! nur, was die Zahlen tragen, und derselbe Stand ergibt denselben Text. Welche Modelle gerechnet
+//! haben, nennt kein Bericht; die App hält es zur Analyse fest.
 //!
 //! HTML, PDF, Kurzfassung, Markdown und die Übersicht der App lesen den vorderen Teil von hier,
 //! damit der Wortlaut überall gleich ist. Für die App ist alles serialisierbar (camelCase).
@@ -36,6 +38,7 @@ use crate::grafik::Symbol;
 use crate::modell::{Abschnitt, Analyse, Anteil, Beleg, Erkennungsart, Kennzahlen, Klasse, Projekt, Quelle, QuellenArt, Tendenz};
 use crate::statistik::WERTEND_MIN;
 use crate::zeit::Zeitraum;
+use crate::zusammenfassung::{quellen_von, Satz};
 use serde::Serialize;
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -63,6 +66,10 @@ pub const WAAGE: f64 = 0.05;
 pub struct Erzaehlung {
     /// Überzeile, Titel und die Antwort in einem Satz.
     pub kopf: Kopf,
+    /// „Worum es geht“: der Inhalt der Quellen; `None`, solange es keine Zusammenfassung gibt.
+    pub worum: Option<Worum>,
+    /// Überschrift über Antwort und Tacho, wenn davor „Worum es geht“ steht.
+    pub stimmung: Option<String>,
     /// „Kurz gesagt“: das Bild in wenigen Sätzen, mit Vorbehalt.
     pub kurz: Lesetext,
     /// Tacho und Kacheln mit natürlichen Häufigkeiten.
@@ -87,8 +94,44 @@ pub struct Erzaehlung {
     pub erklaerung: Erklaerung,
     /// Karten der Quellen.
     pub quellen: Quellenteil,
-    /// Überschrift und Einleitung des hinteren Teils („Weitere Informationen“).
+    /// Überschrift und Einleitung des hinteren Teils („Einzelheiten“).
     pub weitere: Teil,
+}
+
+/// „Worum es geht“: was in den Quellen steht, als kurze Geschichte.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Worum {
+    /// „Worum es geht“
+    pub ueberzeile: String,
+    /// Die Schlagzeile; fehlt sie, trägt die Überzeile den Teil allein.
+    pub ueberschrift: Option<String>,
+    /// Worum es geht, in ein bis drei Sätzen.
+    pub einstieg: Quellenabsatz,
+    /// Die wichtigsten Angaben, etwa „Endstand“ und „2:1“.
+    pub eckdaten: Vec<Fakt>,
+    pub kapitel: Vec<Quellenabsatz>,
+    /// „Was jede Quelle sagt“; leer bei einer einzigen Quelle.
+    pub je_quelle: Vec<Quellenabsatz>,
+    /// Wie der Text entstanden ist und was er nicht sagt.
+    pub hinweis: String,
+}
+
+/// Ein Absatz und die Quellen, auf denen er beruht (leer, wenn es nur eine Quelle gibt).
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Quellenabsatz {
+    pub titel: Option<String>,
+    pub text: String,
+    pub quellen: Vec<Verweis>,
+}
+
+/// Verweis auf eine Quelle: ihre Nummer im Teil „Quellen“ und ihr Titel.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Verweis {
+    pub nummer: usize,
+    pub titel: String,
 }
 
 /// Überschrift und Lesehilfe (ein Satz, wie man das Bild liest) eines Teils.
@@ -134,6 +177,8 @@ pub struct Kopf {
     pub vorbehalt: String,
     /// Hinweis, wenn das Verfahren nicht belastbar ist ([`crate::bericht::vorschau`]).
     pub vorschau: Option<String>,
+    /// Derselbe Vorbehalt in einem Satz, den jeder versteht.
+    pub vorschau_kurz: Option<String>,
     /// „Vorläufig“ oder „Vorschau“, wenn das Verfahren nicht belastbar ist
     /// ([`crate::bericht::kennzeichen`]).
     pub kennzeichen: Option<String>,
@@ -416,7 +461,7 @@ pub struct Sicherheit {
     pub ueberschrift: String,
     /// Je Punkt ein kurzer Titel und zwei bis vier Sätze.
     pub punkte: Vec<Schritt>,
-    /// Der Schlusssatz: keine absolute Richtigkeit, Verweis auf „Weitere Informationen“.
+    /// Der Schlusssatz: keine absolute Richtigkeit, Verweis auf die Einzelheiten.
     pub schluss: String,
 }
 
@@ -461,6 +506,8 @@ pub struct Quellenteil {
 pub struct QuellenKarte {
     /// `Quelle::id`
     pub id: String,
+    /// Nummer, unter der „Worum es geht“ auf die Quelle verweist; `None` bei einer einzigen.
+    pub nummer: Option<usize>,
     /// Symbol der Art (`webseite`, `dokument`, `tabelle`, `bild`, `audio`, `video`, `text`);
     /// als SVG: [`crate::grafik::symbol`].
     pub symbol: Symbol,
@@ -1342,7 +1389,7 @@ fn entwicklung(a: &Analyse) -> Entwicklung {
     let quellen = a.je_quelle.iter().map(|q| Verlaufszeile { quelle_id: q.quelle_id.clone(), titel: q.titel.clone(), zusammenfassung: zusammenfassung(&q.kennzahlen) }).collect();
     let gruppen = a.gruppen.as_ref().map(|g| Teil {
         ueberschrift: gruppen_titel(g),
-        lesehilfe: format!("Jede Zeile ist eine Gruppe, der Balken zeigt ihre Mischung aus Lob, Neutralem, Gemischtem und Kritik, die Zahl die Beiträge. Unterschiede sind nur deutlich, wo sich die Spannen nicht überschneiden (Tabelle unter „Weitere Informationen“). Blass: weniger als {WENIG} eingeordnete Textstellen."),
+        lesehilfe: format!("Jede Zeile ist eine Gruppe, der Balken zeigt ihre Mischung aus Lob, Neutralem, Gemischtem und Kritik, die Zahl die Beiträge. Unterschiede sind nur deutlich, wo sich die Spannen nicht überschneiden (Tabelle bei den genauen Zahlen). Blass: weniger als {WENIG} eingeordnete Textstellen."),
     });
     Entwicklung {
         ueberschrift: if tabelle {
@@ -1488,11 +1535,6 @@ fn zeitteil(p: &Projekt, a: &Analyse) -> Option<Zeitteil> {
     Some(Zeitteil { ueberschrift: "Aus welcher Zeit die Quellen stammen".into(), erzaehlt: s, anmerkung, lesehilfe, zeitraum, strahl, vergleiche })
 }
 
-/// Name des Modells ohne Zusatz in Klammern („Qwen3 4B“).
-fn modellname(name: &str) -> &str {
-    name.split(" (").next().unwrap_or(name).trim()
-}
-
 /// „Gelobt wird vor allem „Lesesaal“.“ mit einem Beispiel im Wortlaut; `None` ohne Themen.
 fn themen_kurz(t: &Themen, verb: &str, beispiel: &str) -> Option<String> {
     let erstes = t.liste.first()?;
@@ -1619,7 +1661,7 @@ fn sicherheit(p: &Projekt, a: &Analyse) -> Sicherheit {
             Schritt { titel: "Das Verfahren kann irren".into(), text: messung_in_worten(a) },
             Schritt { titel: "Wie viel Text dahintersteht".into(), text: umfang },
         ],
-        schluss: "Der Bericht beansprucht keine absolute Richtigkeit. Genaue Zahlen, Methode und Grenzen stehen unter „Weitere Informationen“.".into(),
+        schluss: "Der Bericht beansprucht keine absolute Richtigkeit. Genaue Zahlen und die Methode stehen weiter unten.".into(),
     }
 }
 
@@ -1627,13 +1669,11 @@ fn erklaerung(p: &Projekt, a: &Analyse) -> Erklaerung {
     let v = &a.verfahren;
     const BELEGT: &str = "Jede Wertung muss mit Worten aus dem Text belegt sein; erfundene Belege werden verworfen. Die Texte verlassen dabei den Rechner nicht.";
     let einordnen = if v.kennung.starts_with("sorgfalt:") {
-        let paar = v.name.split_once(" (").map_or("", |x| x.1).trim_end_matches(')').trim_end_matches(", lokal");
-        let paar = if paar.is_empty() { String::new() } else { format!(" ({paar})") };
-        format!("Zwei KI-Sprachmodelle{paar} lesen jede Textstelle unabhängig voneinander: Lob, Kritik, beides oder neutral? Sind sie sich nicht einig, denken sie länger nach. Bleiben sie uneins, gilt die Stelle als strittig und zählt nicht mit. {BELEGT}")
+        format!("Zwei KI-Sprachmodelle lesen jede Textstelle unabhängig voneinander: Lob, Kritik, beides oder neutral? Sind sie sich nicht einig, denken sie länger nach. Bleiben sie uneins, gilt die Stelle als strittig und zählt nicht mit. {BELEGT}")
     } else if v.kennung.starts_with("sprachmodell:") {
-        format!("Ein KI-Sprachmodell ({}) liest jede Textstelle für sich: Lob, Kritik, beides oder neutral? {BELEGT}", modellname(&v.name))
+        format!("Ein KI-Sprachmodell liest jede Textstelle für sich: Lob, Kritik, beides oder neutral? {BELEGT}")
     } else {
-        format!("Ein Verfahren ({}) ordnet jede Textstelle ein: Lob, Kritik, beides oder neutral, und zeigt die Wörter, auf denen die Einordnung beruht.", modellname(&v.name))
+        "Ein Verfahren mit festen Regeln ordnet jede Textstelle ein: Lob, Kritik, beides oder neutral, und zeigt die Wörter, auf denen die Einordnung beruht.".into()
     };
     Erklaerung {
         ueberschrift: "Kurz erklärt: Was ist eine Sentimentanalyse?".into(),
@@ -1672,7 +1712,7 @@ pub fn symbol(q: &Quelle) -> Symbol {
     }
 }
 
-fn karte(q: &Quelle, a: &Analyse, spanne: Option<&Spanne>) -> QuellenKarte {
+fn karte(q: &Quelle, nummer: Option<usize>, a: &Analyse, spanne: Option<&Spanne>) -> QuellenKarte {
     let art = match (q.format.as_deref(), q.art) {
         (Some(f), art) => format_name(f, art).to_string(),
         (None, QuellenArt::Adresse) => "Webseite".into(),
@@ -1697,6 +1737,7 @@ fn karte(q: &Quelle, a: &Analyse, spanne: Option<&Spanne>) -> QuellenKarte {
     let k = a.je_quelle.iter().find(|x| x.quelle_id == q.id).map(|x| x.kennzahlen.clone()).unwrap_or_else(|| crate::statistik::kennzahlen([]));
     QuellenKarte {
         id: q.id.clone(),
+        nummer,
         symbol: symbol(q),
         art,
         titel: q.titel.clone(),
@@ -1723,12 +1764,16 @@ fn karte(q: &Quelle, a: &Analyse, spanne: Option<&Spanne>) -> QuellenKarte {
 fn quellenteil(p: &Projekt, a: &Analyse) -> Quellenteil {
     let mut lesehilfe =
         if p.quellen.len() == 1 { "Auf dieser Quelle beruht der Bericht.".to_string() } else { format!("Auf diesen {} Quellen beruht der Bericht.", p.quellen.len()) };
-    lesehilfe.push_str(" Ihre Prüfsummen unter „Weitere Informationen“ zeigen, ob ein Text genau derselbe ist.");
     if aus_dem_netz(p) {
         lesehilfe.push_str(" Seiten aus dem Netz wurden nur übernommen, wenn sie Textanalyse nicht untersagen (§ 44b UrhG).");
     }
     let spannen = spannen_je_quelle(a);
-    Quellenteil { ueberschrift: "Quellen".into(), lesehilfe, karten: p.quellen.iter().map(|q| karte(q, a, spannen.get(q.id.as_str()))).collect() }
+    let mehrere = p.quellen.len() > 1;
+    Quellenteil {
+        ueberschrift: "Quellen".into(),
+        lesehilfe,
+        karten: p.quellen.iter().enumerate().map(|(i, q)| karte(q, mehrere.then_some(i + 1), a, spannen.get(q.id.as_str()))).collect(),
+    }
 }
 
 fn wolkenteil(a: &Analyse) -> Option<Teil> {
@@ -1746,6 +1791,56 @@ fn wolkenteil(a: &Analyse) -> Option<Teil> {
             ueberschrift: "Worüber und wie geschrieben wird".into(),
             lesehilfe: "Je größer ein Wort, desto mehr Textstellen nennen es. Ohne Farbe: worüber geschrieben wird. Farbig und kursiv: wie darüber geschrieben wird, mit welchen Wörtern gelobt oder kritisiert wird.".into(),
         }
+    })
+}
+
+/// „Worum es geht“ aus der Zusammenfassung, wenn sie zu den Quellen dieser Analyse gehört.
+pub(crate) fn worum(p: &Projekt, pruefsummen: &[(String, String)]) -> Option<Worum> {
+    let z = p.zusammenfassung_zu(pruefsummen)?;
+    let mehrere = p.quellen.len() > 1;
+    let verweis = |id: &str| p.quellen.iter().position(|q| q.id == id).map(|i| Verweis { nummer: i + 1, titel: p.quellen[i].titel.clone() });
+    let absatz = |titel: Option<&str>, saetze: &[Satz]| {
+        let mut quellen: Vec<Verweis> = if mehrere { quellen_von(saetze).into_iter().filter_map(verweis).collect() } else { Vec::new() };
+        quellen.sort_by_key(|v| v.nummer);
+        Quellenabsatz { titel: titel.filter(|t| !t.is_empty()).map(String::from), text: crate::zusammenfassung::absatz(saetze), quellen }
+    };
+    let je_quelle: Vec<Quellenabsatz> = z
+        .quellen
+        .iter()
+        .filter(|_| mehrere)
+        .filter_map(|k| verweis(&k.quelle_id).map(|v| Quellenabsatz { titel: Some(v.titel.clone()), text: k.text.clone(), quellen: vec![v] }))
+        .collect();
+    let mut hinweis = if mehrere {
+        format!(
+            "Von einer KI auf dem eigenen Rechner aus den {} Quellen geschrieben und Satz für Satz mit ihnen abgeglichen. Ob die Quellen recht haben, prüft der Bericht nicht.",
+            p.quellen.len()
+        )
+    } else {
+        "Von einer KI auf dem eigenen Rechner aus der Quelle geschrieben und Satz für Satz mit ihr abgeglichen. Ob die Quelle recht hat, prüft der Bericht nicht.".into()
+    };
+    if z.auszug {
+        hinweis.push_str(" Gelesen wurde ein gleichmäßig verteilter Teil der Texte, nicht alles.");
+    }
+    if mehrere {
+        hinweis.push_str(" Die kleinen Zahlen nennen die Quellen.");
+    }
+    Some(Worum {
+        ueberzeile: "Worum es geht".into(),
+        ueberschrift: Some(z.ueberschrift.clone()).filter(|t| !t.is_empty()),
+        einstieg: absatz(None, &z.einstieg),
+        eckdaten: z.eckdaten.iter().map(|e| Fakt { wert: e.wert.clone(), bezeichnung: e.was.clone() }).collect(),
+        kapitel: z.kapitel.iter().map(|k| absatz(Some(&k.titel), &k.saetze)).collect(),
+        je_quelle,
+        hinweis,
+    })
+}
+
+/// Der Vorbehalt zu einem nicht belastbaren Verfahren in einem Satz.
+fn vorschau_kurz(a: &Analyse) -> Option<String> {
+    crate::bericht::kennzeichen(&a.verfahren)?;
+    Some(match &a.verfahren.referenz {
+        Some(m) => format!("In einer Messung stimmten {} Urteilen mit denen von Menschen überein.", etwa_von_zehn(m.guete.genauigkeit)),
+        None => "Wie oft dieses Verfahren richtig liegt, ist nicht gemessen.".into(),
     })
 }
 
@@ -1774,12 +1869,16 @@ pub fn erzaehlen(p: &Projekt, a: &Analyse) -> Erzaehlung {
         fakten,
         vorbehalt: if p.quellen.len() == 1 { "Eine Lesart dieser Quelle, kein Beweis." } else { "Eine Lesart dieser Quellen, kein Beweis." }.into(),
         vorschau: vorschau(p, a),
+        vorschau_kurz: vorschau_kurz(a),
         kennzeichen: crate::bericht::kennzeichen(&a.verfahren).map(String::from),
         tendenz: k.tendenz,
     };
     let (lob, kritik, uneins) = (themen(p, a, Klasse::Positiv), themen(p, a, Klasse::Negativ), uneins(p, a));
+    let worum = worum(p, &a.pruefsummen);
     Erzaehlung {
         kopf,
+        stimmung: worum.is_some().then(|| "Und wie wird darüber geschrieben?".into()),
+        worum,
         kurz: kurz_gesagt(p, k, &lob, &kritik, uneins.as_ref(), zeit.as_ref()),
         blick: blick(k, Nebenlage::aus(a)),
         lob,
@@ -1792,10 +1891,7 @@ pub fn erzaehlen(p: &Projekt, a: &Analyse) -> Erzaehlung {
         sicherheit: sicherheit(p, a),
         erklaerung: erklaerung(p, a),
         quellen: quellenteil(p, a),
-        weitere: Teil {
-            ueberschrift: "Weitere Informationen".into(),
-            lesehilfe: "Für Fachleute und zum Nachprüfen: genaue Zahlen, Methode, gemessene Güte, Grenzen und die Prüfsummen der Quellen.".into(),
-        },
+        weitere: Teil { ueberschrift: "Einzelheiten".into(), lesehilfe: "Für alle, die es genauer wissen oder nachprüfen wollen.".into() },
     }
 }
 

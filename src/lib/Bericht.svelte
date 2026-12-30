@@ -13,6 +13,9 @@
     erneut,
     strittig = 0,
     entscheiden,
+    worumFehlt = false,
+    zusammenfassen,
+    vorab = false,
     melden,
   }: {
     /** Fehlt, solange der Bericht geladen wird oder wenn das misslang (`fehler`). */
@@ -23,6 +26,11 @@
     strittig?: number;
     /** Öffnet das Training dieser Analyse. */
     entscheiden?: () => void;
+    /** Dem Bericht fehlt noch die Zusammenfassung der Quellen; `zusammenfassen` schreibt sie. */
+    worumFehlt?: boolean;
+    zusammenfassen?: () => void;
+    /** Nur „Worum es geht“, während die Auswertung noch läuft: ohne Inhaltsverzeichnis. */
+    vorab?: boolean;
     melden: (text: string) => void;
   } = $props();
 
@@ -50,7 +58,8 @@
       el.setAttribute("data-tipp", el.title);
       el.removeAttribute("title");
     }
-    for (const a of baum.querySelectorAll("a[href]")) a.setAttribute("data-tipp", "Klicken kopiert die Adresse");
+    // Verweise innerhalb des Berichts (`#quelle-2`) behalten ihren eigenen Hinweis.
+    for (const a of baum.querySelectorAll('a[href]:not([href^="#"])')) a.setAttribute("data-tipp", "Klicken kopiert die Adresse");
   }
 
   function bewegt(e: Event) {
@@ -60,12 +69,26 @@
     else verbergen();
   }
 
-  /** Verweise würden die App selbst wegnavigieren; stattdessen landet die Adresse in der Zwischenablage. */
+  /**
+   * Verweise würden die App selbst wegnavigieren; stattdessen landet die Adresse in der
+   * Zwischenablage. Verweise auf eine Quelle des Berichts rollen dorthin.
+   */
   function geklickt(e: Event) {
     const a = e.target instanceof Element ? e.target.closest("a[href]") : null;
     if (!a) return;
     e.preventDefault();
     const adresse = a.getAttribute("href") ?? "";
+    if (adresse.startsWith("#")) {
+      const ziel = (a.getRootNode() as ShadowRoot).getElementById(adresse.slice(1));
+      if (!ziel) return;
+      verbergen();
+      gewaehlt = -1;
+      rollen(ziel, "center");
+      // Wie `:target` im Export: Die gemeinte Karte bekommt einen Rahmen, bis eine andere gemeint ist.
+      for (const x of ziel.parentElement?.querySelectorAll(".gemeint") ?? []) x.classList.remove("gemeint");
+      ziel.classList.add("gemeint");
+      return;
+    }
     navigator.clipboard.writeText(adresse).then(
       () => melden("Adresse kopiert. Du kannst sie im Browser einfügen."),
       () => melden(adresse),
@@ -103,7 +126,8 @@
       hinweiseUmziehen(baum);
       const ziele = [...baum.querySelectorAll<HTMLElement>("h2")];
       for (const z of ziele) z.style.scrollMarginTop = "72px";
-      kapitel = ziele.map((z) => ({ titel: z.textContent ?? "", ziel: z }));
+      // Die Schlagzeile der Zusammenfassung ist lang; im Verzeichnis steht, was der Teil ist.
+      kapitel = ziele.map((z) => ({ titel: z.dataset.inhalt ?? z.textContent ?? "", ziel: z }));
       mitlesen();
     };
     fuellen(inhalt);
@@ -118,14 +142,24 @@
   }
   onDestroy(() => cancelAnimationFrame(rahmen));
 
+  function rollen(ziel: HTMLElement, block: ScrollLogicalPosition) {
+    const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    ziel.scrollIntoView({ behavior: ruhig ? "auto" : "smooth", block });
+  }
+
   function springen(ziel: HTMLElement, i: number) {
     gewaehlt = hier = i;
-    const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    ziel.scrollIntoView({ behavior: ruhig ? "auto" : "smooth", block: "start" });
+    rollen(ziel, "start");
   }
 </script>
 
 {#if html}
+  {#if worumFehlt && zusammenfassen}
+    <p class="strittig klein">
+      Diesem Bericht fehlt noch, worum es in den Quellen geht.
+      <button class="verweis" onclick={zusammenfassen}>Zusammenfassung schreiben</button>
+    </p>
+  {/if}
   {#if strittig && entscheiden}
     <p class="strittig klein">
       Bei {mehrzahl(strittig, "Textstelle", "Textstellen")} blieben die Modelle uneinig; sie {strittig === 1 ? "zählt" : "zählen"} nicht mit.
@@ -134,14 +168,14 @@
   {/if}
   <div class="lesen">
     <div class="papier" use:einbetten={html}></div>
-    <nav class="inhalt" aria-label="Inhalt des Berichts">
+    {#if !vorab}<nav class="inhalt" aria-label="Inhalt des Berichts">
       <p class="ueberzeile">Inhalt</p>
       <ol>
         {#each kapitel as k, i (i)}
           <li><button class:hier={i === hier} aria-current={i === hier ? "true" : undefined} onclick={() => springen(k.ziel, i)}>{k.titel}</button></li>
         {/each}
       </ol>
-    </nav>
+    </nav>{/if}
   </div>
 {:else if fehler}
   <div class="karte"><Ladefehler text="Der Bericht lässt sich gerade nicht aufbauen." grund={fehler} {erneut} /></div>

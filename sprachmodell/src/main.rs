@@ -88,6 +88,17 @@ fn waehlen(grammatik: &mut LlamaSampler, logits: &[f32]) -> Option<LlamaToken> {
     alle.data.iter().filter(|d| d.logit().is_finite()).max_by(|a, b| a.logit().total_cmp(&b.logit()).then(b.id().0.cmp(&a.id().0))).map(LlamaTokenData::id)
 }
 
+/// Wiederholt sich eine so lange Folge von Token, geht es danach nicht noch einmal gleich weiter.
+const SCHLEIFE: usize = 16;
+
+/// Die Token, die eine Endlosschleife fortsetzen würden: was in der Antwort schon einmal auf
+/// dieselben letzten [`SCHLEIFE`] Token folgte.
+fn schleife(ausgabe: &[LlamaToken]) -> Vec<LlamaToken> {
+    let Some(ab) = ausgabe.len().checked_sub(SCHLEIFE) else { return Vec::new() };
+    let letzte = &ausgabe[ab..];
+    ausgabe[..ausgabe.len() - 1].windows(SCHLEIFE).zip(&ausgabe[SCHLEIFE..]).filter(|(w, _)| *w == letzte).map(|(_, t)| *t).collect()
+}
+
 /// Ist die Antwort ein vollständiges JSON-Objekt? Dann ist die Grammatik erfüllt und nur noch
 /// das Ende möglich; das spart einen Rechenschritt.
 fn vollstaendig(text: &[u8]) -> bool {
@@ -109,6 +120,8 @@ struct Platz {
     offen: Vec<LlamaToken>,
     text: Vec<u8>,
     erzeugt: u32,
+    /// Beim Schreiben ganzer Sätze: die Antwort bisher, gegen Endlosschleifen.
+    ausgabe: Option<Vec<LlamaToken>>,
     /// Im Kontext vorgemerkte Token (eigener Teil der Eingabe, Nachdenken, längste Antwort).
     vorgemerkt: usize,
 }
@@ -168,6 +181,16 @@ impl Denkform {
             Denkform::Gemma4 => "<channel|>",
             Denkform::GptOss => "<|end|>",
             Denkform::Mistral => "[/THINK]",
+        }
+    }
+
+    /// Leere Gedanken, wie die Chatvorlagen der Hersteller sie vor eine Antwort ohne Nachdenken
+    /// setzen. Ohne sie schreibt vor allem Gemma 4 längere Texte schlechter.
+    fn leer(self) -> &'static str {
+        match self {
+            Denkform::Qwen => "<think>\n\n</think>\n\n",
+            Denkform::Gemma4 => "<|channel>thought\n<channel|>",
+            Denkform::GptOss | Denkform::Mistral => "",
         }
     }
 
@@ -234,12 +257,12 @@ struct Modell<'a> {
 }
 
 impl Modell<'_> {
-    fn eingabe(&self, anleitung: &str, text: &str, denken: bool) -> Result<Vec<LlamaToken>, String> {
+    fn eingabe(&self, anleitung: &str, text: &str, denken: bool, schreiben: bool) -> Result<Vec<LlamaToken>, String> {
         if denken {
             let form = self.denkform.ok_or("Dieses Modell kann nicht nachdenken")?;
             return Ok(self.modell.vocab().tokenize(form.eingabe(anleitung, text).as_bytes(), true, true));
         }
-        let eingabe = match &self.vorlage {
+        let mut eingabe = match &self.vorlage {
             Vorlage::Llama(v) => {
                 let nachrichten = vec![
                     LlamaChatMessage::new("system".into(), anleitung.into()).map_err(|e| e.to_string())?,
@@ -250,6 +273,9 @@ impl Modell<'_> {
             Vorlage::Gemma4 => format!("<|turn>system\n{}<turn|>\n<|turn>user\n{}<turn|>\n<|turn>model\n", anleitung.trim(), text.trim()),
             Vorlage::MistralTekken => format!("[SYSTEM_PROMPT]{anleitung}[/SYSTEM_PROMPT][INST]{text}[/INST]"),
         };
+        if schreiben {
+            eingabe.push_str(self.denkform.map_or("", Denkform::leer));
+        }
         // Der Anfangsmarker (BOS) kommt vom Tokenizer, wenn das Modell ihn verlangt.
         Ok(self.modell.vocab().tokenize(eingabe.as_bytes(), true, true))
     }
@@ -290,7 +316,7 @@ impl Modell<'_> {
         let reserve = form.map_or(0, |f| budget as usize + self.modell.vocab().tokenize(format!("{}{}", f.schluss(), f.danach()).as_bytes(), false, true).len() + 2);
         let mut warteschlange: VecDeque<(u64, Vec<LlamaToken>, u32)> = VecDeque::new();
         for e in &a.abschnitte {
-            match self.eingabe(&a.anleitung, &e.text, budget > 0) {
+            match self.eingabe(&a.anleitung, &e.text, budget > 0, a.schreiben) {
                 Ok(t) if t.len() + max + reserve + 1 > self.groesse => melden(&Meldung::Fehler { id: Some(e.id), text: "Textstelle zu lang für das Modell".into() }),
                 Ok(t) if t.len() < 2 => melden(&Meldung::Fehler { id: Some(e.id), text: "Leere Eingabe".into() }),
                 Ok(t) => warteschlange.push_back((e.id, t, startwert(&a.anleitung, &e.text))),
@@ -387,6 +413,7 @@ impl Modell<'_> {
                     offen: Vec::new(),
                     text: Vec::new(),
                     erzeugt: 0,
+                    ausgabe: a.schreiben.then(Vec::new),
                     vorgemerkt,
                 });
                 belegt += vorgemerkt;
@@ -452,7 +479,18 @@ impl Modell<'_> {
                     }
                     continue;
                 }
-                let ende = match waehlen(&mut p.grammatik, self.kontext.get_logits_ith(stelle)) {
+                let logits = self.kontext.get_logits_ith(stelle);
+                let gesperrt = p.ausgabe.as_deref().map(schleife).unwrap_or_default();
+                let mut wahl = None;
+                if !gesperrt.is_empty() {
+                    let mut ohne = logits.to_vec();
+                    for t in &gesperrt {
+                        ohne[t.0 as usize] = f32::NEG_INFINITY;
+                    }
+                    wahl = waehlen(&mut p.grammatik, &ohne);
+                }
+                // Lässt die Grammatik nur Gesperrtes zu (feste Teile der Antwort), gilt das.
+                let ende = match wahl.or_else(|| waehlen(&mut p.grammatik, logits)) {
                     None => Some(Err("Grammatik lässt kein Token zu".to_string())),
                     Some(t) if self.modell.vocab().is_eog(t) => Some(Ok(())),
                     Some(t) => {
@@ -461,6 +499,9 @@ impl Modell<'_> {
                         } else {
                             p.text.extend(self.modell.vocab().token_to_piece(t, false, None));
                             p.erzeugt += 1;
+                            if let Some(x) = &mut p.ausgabe {
+                                x.push(t);
+                            }
                             if p.erzeugt as usize >= max || vollstaendig(&p.text) {
                                 Some(Ok(()))
                             } else {
@@ -539,6 +580,35 @@ fn main() {
         match serde_json::from_str::<Anfrage>(&zeile) {
             Ok(a) => m.bearbeiten(&a),
             Err(e) => melden(&Meldung::Fehler { id: None, text: format!("Anfrage nicht lesbar: {e}") }),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn schleifen_gehen_nicht_weiter() {
+        let t = |v: &[i32]| v.iter().map(|&n| LlamaToken(n)).collect::<Vec<_>>();
+        // Kurze Antworten und Text ohne lange Wiederholung bleiben frei.
+        assert!(schleife(&t(&[1, 2, 3])).is_empty());
+        assert!(schleife(&t(&(0..60).collect::<Vec<_>>())).is_empty());
+        // „und Spielergebnisse- und Spielergebnisse- …“: Das nächste gleiche Token ist gesperrt.
+        let mut v = vec![100, 101];
+        v.extend([1, 2, 3, 4].repeat(5));
+        assert!(schleife(&t(&v)).contains(&LlamaToken(1)));
+        // Dieselbe Stelle zweimal zitiert: gesperrt erst nach 16 gleichen Token.
+        let zitat: Vec<i32> = (0..SCHLEIFE as i32 + 4).collect();
+        let bis = |n: usize| [zitat.clone(), vec![90, 91], zitat[..n].to_vec()].concat();
+        assert!(schleife(&t(&bis(SCHLEIFE - 1))).is_empty());
+        assert_eq!(schleife(&t(&bis(SCHLEIFE))), t(&[SCHLEIFE as i32]));
+    }
+
+    #[test]
+    fn leere_gedanken_schliessen_wie_echte() {
+        for f in [Denkform::Qwen, Denkform::Gemma4] {
+            assert!(f.leer().ends_with(&format!("{}{}", f.schluss(), f.danach())));
         }
     }
 }

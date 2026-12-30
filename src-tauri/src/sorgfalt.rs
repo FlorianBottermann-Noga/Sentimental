@@ -14,6 +14,7 @@
 //! gegebenen Antworten: Die Analyse setzt fort, statt neu zu beginnen. Nach einer fertigen
 //! Analyse löscht die App die Datei.
 //!
+//! Davor steht oft noch ein Schritt: die Zusammenfassung der Quellen ([`crate::zusammenfassung`]).
 //! Danach kann eine Stufe außerhalb der Messung folgen: Beide Modelle lesen die strittigen
 //! Abschnitte noch einmal mit deinen Beispielen ([`SorgfaltVerfahren::mit_beispielen`]). Ihre
 //! Antworten liegen in einer eigenen Datei (`<Analyse>.beispiele`), damit ein angehaltener Lauf
@@ -35,14 +36,19 @@ use std::time::Instant;
 
 /// Gemessene Sekunden je Antwort ohne Nachdenken (Hauptmessung, erste Stufe: 693 Antworten in
 /// 71 Minuten auf vier Rechenkernen); nur für die erste Schätzung der Restzeit.
-const SEKUNDEN_SCHNELL: f64 = 6.1;
+pub const SEKUNDEN_SCHNELL: f64 = 6.1;
 /// Ebenso mit Nachdenken (zweite Stufe: 178 Antworten in 7 Stunden).
 const SEKUNDEN_DENKEN: f64 = 141.0;
 /// Anteil strittiger Abschnitte nach der ersten Stufe in der Hauptmessung (89 von 231); für die
 /// Schätzung, bis die erste Stufe fertig ist.
 const ANTEIL_STRITTIG: f64 = 89.0 / 231.0;
 /// Ab so vielen neuen Antworten in einem Schritt gilt das eigene Tempo statt des gemessenen.
-const TAKT_AB: usize = 8;
+pub const TAKT_AB: usize = 8;
+
+/// Geschätzte Sekunden für die ganze Auswertung von `n` Abschnitten im gemessenen Tempo.
+pub fn dauer(n: usize) -> f64 {
+    n as f64 * (3.0 * SEKUNDEN_SCHNELL + 2.0 * ANTEIL_STRITTIG * SEKUNDEN_DENKEN)
+}
 
 /// Ein Modell des Sorgfaltsmodus: Name, Datei und Prüfsumme.
 #[derive(Clone, Debug)]
@@ -56,12 +62,14 @@ pub struct Teil {
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Schritt {
-    /// 1 bis 4.
+    /// Ab 1; bei nur einem Schritt (`von` ist 1) zeigt die Oberfläche keine Nummer.
     pub nummer: u32,
     pub von: u32,
     pub text: String,
     /// Das Modell wird gerade geladen (noch keine Antwort in diesem Schritt).
     pub laedt: bool,
+    /// Das Modell denkt über mehrere Stellen zugleich nach: Die Antworten kommen gesammelt.
+    pub denkt: bool,
     /// Antworten in diesem Schritt.
     pub fertig: usize,
     pub gesamt: usize,
@@ -85,15 +93,18 @@ pub struct SorgfaltVerfahren {
     pub abbrechen: Arc<AtomicBool>,
     pub zwischenspeicher: PathBuf,
     pub melder: Melder,
+    /// Ging dieser Auswertung ein Schritt voraus (die Zusammenfassung der Quellen)? Dann seine
+    /// Dauer in Sekunden im gemessenen Tempo; die Schritte zählen danach ab 2.
+    pub vorab: Option<f64>,
 }
 
 /// Eine gespeicherte Antwort.
 #[derive(Serialize, Deserialize)]
-struct Eintrag {
+pub(crate) struct Eintrag {
     /// Schlüssel aus Modelldatei, Durchgang, Fassung der Anleitung und Regeln und Text.
-    s: String,
+    pub s: String,
     /// Die Antwort des Modells.
-    a: String,
+    pub a: String,
 }
 
 /// Der Schlüssel einer Antwort: dieselbe Datei, derselbe Durchgang, dieselbe Anleitung und
@@ -123,7 +134,7 @@ struct Auftrag<'a> {
 
 /// Liest den Zwischenspeicher; unlesbare Zeilen (etwa nach einem Absturz mitten im Schreiben)
 /// fallen weg, alle anderen gelten.
-fn zwischenspeicher_lesen(datei: &Path) -> HashMap<String, String> {
+pub(crate) fn zwischenspeicher_lesen(datei: &Path) -> HashMap<String, String> {
     let Ok(f) = std::fs::File::open(datei) else {
         return HashMap::new();
     };
@@ -133,7 +144,7 @@ fn zwischenspeicher_lesen(datei: &Path) -> HashMap<String, String> {
 
 /// Öffnet den Zwischenspeicher zum Anhängen. Endet er mit einer abgerissenen Zeile, wird sie
 /// abgeschlossen, damit sie die nächste Antwort nicht mit verdirbt.
-fn zwischenspeicher_oeffnen(datei: &Path) -> std::io::Result<std::fs::File> {
+pub(crate) fn zwischenspeicher_oeffnen(datei: &Path) -> std::io::Result<std::fs::File> {
     if let Some(ordner) = datei.parent() {
         std::fs::create_dir_all(ordner)?;
     }
@@ -150,7 +161,7 @@ fn zwischenspeicher_oeffnen(datei: &Path) -> std::io::Result<std::fs::File> {
 }
 
 /// Hängt eine Antwort an, in einem Zug mit dem Zeilenende.
-fn anhaengen(datei: &mut impl Write, e: &Eintrag) -> std::io::Result<()> {
+pub(crate) fn anhaengen(datei: &mut impl Write, e: &Eintrag) -> std::io::Result<()> {
     let mut zeile = serde_json::to_vec(e).expect("JSON");
     zeile.push(b'\n');
     datei.write_all(&zeile)
@@ -158,6 +169,8 @@ fn anhaengen(datei: &mut impl Write, e: &Eintrag) -> std::io::Result<()> {
 
 /// Schätzt Anteil und Restzeit aus den gemessenen Zeiten, angepasst an das Tempo dieses Rechners.
 struct Zeitplan {
+    /// Schon geleistet, bevor die Auswertung begann (die Zusammenfassung der Quellen).
+    vorab: f64,
     schnell_gesamt: usize,
     schnell_fertig: usize,
     /// Strittige Abschnitte; geschätzt, bis die erste Stufe fertig ist.
@@ -174,11 +187,11 @@ impl Zeitplan {
     }
 
     fn anteil(&self) -> f64 {
-        let gesamt = self.schnell_gesamt as f64 * SEKUNDEN_SCHNELL + self.denken() * SEKUNDEN_DENKEN;
+        let gesamt = self.vorab + self.schnell_gesamt as f64 * SEKUNDEN_SCHNELL + self.denken() * SEKUNDEN_DENKEN;
         if gesamt <= 0.0 {
             return 1.0;
         }
-        ((self.schnell_fertig as f64 * SEKUNDEN_SCHNELL + self.denken_fertig as f64 * SEKUNDEN_DENKEN) / gesamt).clamp(0.0, 1.0)
+        ((self.vorab + self.schnell_fertig as f64 * SEKUNDEN_SCHNELL + self.denken_fertig as f64 * SEKUNDEN_DENKEN) / gesamt).clamp(0.0, 1.0)
     }
 
     fn rest(&self) -> Option<u64> {
@@ -247,7 +260,7 @@ impl SorgfaltVerfahren {
         let prior = if denken { SEKUNDEN_DENKEN } else { SEKUNDEN_SCHNELL };
         let melden = |plan: &Zeitplan, fertig: usize, laedt: bool| {
             let schritt_sekunden = plan.rest_im_schritt(gesamt - fertig, prior);
-            (self.melder)(Schritt { nummer, von, text: text.clone(), laedt, fertig, gesamt, anteil: plan.anteil(), rest_sekunden: plan.rest(), schritt_sekunden });
+            (self.melder)(Schritt { nummer, von, text: text.clone(), laedt, denkt: denken, fertig, gesamt, anteil: plan.anteil(), rest_sekunden: plan.rest(), schritt_sekunden });
         };
         if offen.is_empty() {
             melden(plan, fertig, false);
@@ -336,7 +349,7 @@ impl SorgfaltVerfahren {
         let speicher = zwischenspeicher_lesen(datei);
         let alle: Vec<usize> = (0..abschnitte.len()).collect();
         let mut antworten: HashMap<(Durchgang, usize), Bewertung> = HashMap::new();
-        let mut plan = Zeitplan { schnell_gesamt: abschnitte.len() * 2, schnell_fertig: 0, denken_gesamt: Some(0), offen: 0, denken_fertig: 0, faktor: None };
+        let mut plan = Zeitplan { vorab: 0.0, schnell_gesamt: abschnitte.len() * 2, schnell_fertig: 0, denken_gesamt: Some(0), offen: 0, denken_fertig: 0, faktor: None };
         for (nummer, d) in [(1, Durchgang::ErstesBeispiele), (2, Durchgang::ZweitesBeispiele)] {
             let auftrag = Auftrag { nummer, von: 2, d: &[d], welche: &alle, anleitung: Some(anleitung), datei };
             self.schritt(&auftrag, abschnitte, &speicher, &mut antworten, &mut plan)?;
@@ -375,10 +388,19 @@ impl Verfahren for SorgfaltVerfahren {
         }
         let speicher = zwischenspeicher_lesen(&self.zwischenspeicher);
         let mut antworten: HashMap<(Durchgang, usize), Bewertung> = HashMap::new();
-        let mut plan = Zeitplan { schnell_gesamt: offen.len() * 3, schnell_fertig: 0, denken_gesamt: None, offen: offen.len(), denken_fertig: 0, faktor: None };
+        let mut plan = Zeitplan {
+            vorab: self.vorab.unwrap_or(0.0),
+            schnell_gesamt: offen.len() * 3,
+            schnell_fertig: 0,
+            denken_gesamt: None,
+            offen: offen.len(),
+            denken_fertig: 0,
+            faktor: None,
+        };
         use Durchgang::*;
         let datei = self.zwischenspeicher.as_path();
-        let auftrag = |nummer, d, welche| Auftrag { nummer, von: 4, d, welche, anleitung: None, datei };
+        let davor = u32::from(self.vorab.is_some());
+        let auftrag = |nummer: u32, d, welche| Auftrag { nummer: nummer + davor, von: 4 + davor, d, welche, anleitung: None, datei };
         if !offen.is_empty() {
             self.schritt(&auftrag(1, &[Erstes, ErstesVertauscht], &offen), abschnitte, &speicher, &mut antworten, &mut plan)?;
             self.schritt(&auftrag(2, &[Zweites], &offen), abschnitte, &speicher, &mut antworten, &mut plan)?;
@@ -394,10 +416,11 @@ impl Verfahren for SorgfaltVerfahren {
         if strittig.is_empty() {
             // Nichts strittig: Die Schritte 3 und 4 entfallen.
             (self.melder)(Schritt {
-                nummer: 4,
-                von: 4,
+                nummer: 4 + davor,
+                von: 4 + davor,
                 text: "Keine Textstelle ist strittig".into(),
                 laedt: false,
+                denkt: false,
                 fertig: 0,
                 gesamt: 0,
                 anteil: 1.0,
@@ -481,6 +504,7 @@ done
             abbrechen: Arc::default(),
             zwischenspeicher: ordner.join("zwischenspeicher").join("analyse.jsonl"),
             melder: Arc::new(move |s| g.lock().unwrap().push(s)),
+            vorab: None,
         };
         (v, gemeldet)
     }
@@ -502,6 +526,18 @@ done
         assert!(!s.iter().any(|x| x.nummer == 3), "nichts strittig");
         assert_eq!(s.last().unwrap().text, "Keine Textstelle ist strittig");
         assert!((s.last().unwrap().anteil - 1.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn nach_der_zusammenfassung_zaehlen_die_schritte_weiter() {
+        let d = tempfile::tempdir().unwrap();
+        let (mut v, gemeldet) = verfahren(d.path(), "einig-a", "einig-b");
+        v.vorab = Some(100.0);
+        v.bewerten_alle(&["Das ist gut."], &mut |_| true).unwrap();
+        let s = gemeldet.lock().unwrap();
+        assert!(s.iter().all(|x| x.von == 5 && (2..=5).contains(&x.nummer)));
+        // Der Balken geht dort weiter, wo die Zusammenfassung aufgehört hat.
+        assert!(s[0].anteil > 0.4 && s[0].anteil < 0.5, "{}", s[0].anteil);
     }
 
     #[test]
@@ -607,7 +643,7 @@ done
 
     #[test]
     fn zeitplan_schaetzt_nach_eigenem_tempo() {
-        let mut p = Zeitplan { schnell_gesamt: 30, schnell_fertig: 0, denken_gesamt: None, offen: 10, denken_fertig: 0, faktor: None };
+        let mut p = Zeitplan { vorab: 0.0, schnell_gesamt: 30, schnell_fertig: 0, denken_gesamt: None, offen: 10, denken_fertig: 0, faktor: None };
         assert_eq!(p.rest(), None);
         assert_eq!(p.anteil(), 0.0);
         p.faktor = Some(2.0);

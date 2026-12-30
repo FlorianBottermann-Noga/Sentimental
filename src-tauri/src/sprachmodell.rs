@@ -15,9 +15,10 @@
 use crate::ablage::sicher_schreiben;
 use crate::hilfsprozess::{Ende, Hilfsprozess};
 use crate::sorgfalt::{Melder, Schritt, SorgfaltVerfahren, Teil};
+use crate::zusammenfassung::Zusammenfasser;
 use sentiment_einlesen::netz::teil_pfad;
 use sentiment_einlesen::protokoll;
-use sentiment_kern::modell::{Klasse, VerfahrenInfo};
+use sentiment_kern::modell::{Klasse, Projekt, VerfahrenInfo};
 use sentiment_kern::referenz::{self, Kurzguete};
 use sentiment_kern::sorgfalt;
 use sentiment_kern::sprachmodell::{self as sm, Katalogmodell, Meldung, FRUEHERE, KATALOG};
@@ -26,7 +27,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{ChildStdin, Command};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -876,10 +877,18 @@ impl Modelle {
         let _ = std::fs::remove_file(self.zwischenspeicher(projekt));
     }
 
-    /// Löscht beide Zwischenspeicher einer gelöschten Analyse.
+    /// Löscht alle Zwischenspeicher einer gelöschten Analyse.
     pub fn alles_loeschen(&self, projekt: &str) {
         self.zwischenspeicher_loeschen(projekt);
         let _ = std::fs::remove_file(self.beispiele_speicher(projekt));
+        let _ = std::fs::remove_file(self.worum_speicher(projekt));
+    }
+
+    /// Antworten zur Zusammenfassung der Quellen, wenn sie für sich geschrieben wird
+    /// (`<Daten>/zwischenspeicher/<Analyse>.worum`). Als Schritt einer Analyse liegen sie in
+    /// deren Zwischenspeicher, damit „Fortsetzen“ auch sie übernimmt.
+    pub fn worum_speicher(&self, projekt: &str) -> PathBuf {
+        self.zwischenspeicher(projekt).with_extension("worum")
     }
 
     /// Antworten der Stufe mit deinen Beispielen (`<Daten>/zwischenspeicher/<Analyse>.beispiele`).
@@ -904,17 +913,41 @@ impl Modelle {
         if self.register.lock().expect("Register").aktiv.as_deref() != Some(sorgfalt::KENNUNG) {
             return Ok(None);
         }
-        Ok(self.verfahren_bauen(projekt, melder)?.1)
+        Ok(match self.bereit(Some(&melder))? {
+            Bereit { programm, erstes, zweites: Some(zweites) } => Some(self.sorgfalt_aus(projekt, programm, erstes, zweites, melder)),
+            _ => None,
+        })
     }
 
     /// Das aktive Verfahren, bereit zur Analyse von `projekt`. `melder` bekommt im Sorgfaltsmodus
-    /// den Stand der Schritte.
-    pub fn verfahren(&self, projekt: &str, melder: Melder) -> Ergebnis<Box<dyn Verfahren>> {
-        let (einzeln, sorgfaeltig) = self.verfahren_bauen(projekt, melder)?;
-        match sorgfaeltig {
-            Some(v) => Ok(Box::new(v)),
-            None => Ok(einzeln.expect("ein Verfahren")),
-        }
+    /// den Stand der Schritte; `vorab` sind die Sekunden, die der Schritt davor gebraucht hat
+    /// ([`SorgfaltVerfahren::vorab`]).
+    pub fn verfahren(&self, projekt: &str, melder: Melder, vorab: Option<f64>) -> Ergebnis<Box<dyn Verfahren>> {
+        let Bereit { programm, erstes, zweites } = self.bereit(Some(&melder))?;
+        Ok(match zweites {
+            Some(zweites) => Box::new(SorgfaltVerfahren { vorab, ..self.sorgfalt_aus(projekt, programm, erstes, zweites, melder) }),
+            None => Box::new(SprachmodellVerfahren {
+                programm,
+                info: sm::verfahren_info(&erstes.name, &erstes.sha256),
+                modell: erstes.datei,
+                abbrechen: self.analyse_abbrechen.clone(),
+            }),
+        })
+    }
+
+    fn sorgfalt_aus(&self, projekt: &str, programm: PathBuf, erstes: Teil, zweites: Teil, melder: Melder) -> SorgfaltVerfahren {
+        let info = sorgfalt::verfahren_info((&erstes.name, &erstes.sha256), (&zweites.name, &zweites.sha256));
+        SorgfaltVerfahren { programm, erstes, zweites, info, abbrechen: self.analyse_abbrechen.clone(), zwischenspeicher: self.zwischenspeicher(projekt), melder, vorab: None }
+    }
+
+    /// Was die Zusammenfassung der Quellen von `p` schreibt: das aktive Modell oder im
+    /// Sorgfaltsmodus beide. Die Antworten liegen in `datei`; aus dem Zwischenspeicher der Analyse
+    /// und dem der Zusammenfassung werden die schon gegebenen übernommen. `ablauf`: Wie viele
+    /// Schritte der ganze Lauf hat und wie viele Sekunden danach noch folgen.
+    pub fn zusammenfasser(&self, p: &Projekt, datei: PathBuf, melder: Melder, ablauf: (u32, f64)) -> Ergebnis<Zusammenfasser> {
+        let Bereit { programm, erstes, zweites } = self.bereit(Some(&melder))?;
+        let schon_da = [self.zwischenspeicher(&p.id), self.worum_speicher(&p.id)];
+        Ok(Zusammenfasser::neu(p, programm, erstes, zweites, self.analyse_abbrechen.clone(), datei, &schon_da, melder, ablauf))
     }
 
     /// Die Datei eines Modells, wenn sie vollständig ist und zu ihrer Prüfsumme passt. Gerechnet
@@ -931,9 +964,10 @@ impl Modelle {
         if let Some(melder) = melder {
             melder(Schritt {
                 nummer: 1,
-                von: 4,
+                von: 1,
                 text: format!("Die Datei von {} wird geprüft …", e.name),
                 laedt: false,
+                denkt: false,
                 fertig: 0,
                 gesamt: 0,
                 anteil: 0.0,
@@ -963,9 +997,9 @@ impl Modelle {
         Ok(datei)
     }
 
-    /// Baut das aktive Verfahren: ein einzelnes Modell oder den Sorgfaltsmodus.
-    #[allow(clippy::type_complexity)]
-    fn verfahren_bauen(&self, projekt: &str, melder: Melder) -> Ergebnis<(Option<Box<dyn Verfahren>>, Option<SorgfaltVerfahren>)> {
+    /// Das aktive Modell, im Sorgfaltsmodus beide, mit geprüften Dateien und dem Programm, das sie
+    /// rechnen lässt.
+    fn bereit(&self, melder: Option<&Melder>) -> Ergebnis<Bereit> {
         let (aktiv, modelle) = {
             let r = self.register.lock().expect("Register");
             (r.aktiv.clone(), r.modelle.clone())
@@ -973,31 +1007,30 @@ impl Modelle {
         let Some(aktiv) = aktiv else {
             return Err("Richte zuerst ein Sprachmodell ein (Startseite oder Einstellungen).".into());
         };
-        let eintrag = |kennung: &str| {
-            modelle.iter().find(|e| e.kennung == kennung).cloned().ok_or_else(|| "Für den Sorgfaltsmodus fehlt ein Modell. Lade es in den Einstellungen.".to_string())
+        let teil = |kennung: &str, fehlt: &str| -> Ergebnis<Teil> {
+            let e = modelle.iter().find(|e| e.kennung == kennung).cloned().ok_or_else(|| fehlt.to_string())?;
+            Ok(Teil { datei: self.geprueft(&e, melder)?, name: e.name, sha256: e.sha256 })
         };
-        let teile = if aktiv == sorgfalt::KENNUNG {
-            let (a, b) = (eintrag(sorgfalt::ERSTES)?, eintrag(sorgfalt::ZWEITES)?);
-            let (da, db) = (self.geprueft(&a, Some(&melder))?, self.geprueft(&b, Some(&melder))?);
-            Some((Teil { datei: da, name: a.name, sha256: a.sha256 }, Teil { datei: db, name: b.name, sha256: b.sha256 }))
+        let (erstes, zweites) = if aktiv == sorgfalt::KENNUNG {
+            let fehlt = "Für den Sorgfaltsmodus fehlt ein Modell. Lade es in den Einstellungen.";
+            (teil(sorgfalt::ERSTES, fehlt)?, Some(teil(sorgfalt::ZWEITES, fehlt)?))
         } else {
-            None
+            (teil(&aktiv, "Das aktive Modell ist nicht mehr geladen. Wähle in den Einstellungen ein anderes.")?, None)
         };
         if let Some(p) = prozessor_fehlt() {
             return Err(p);
         }
         let programm = programm_pfad().filter(|p| p.is_file()).ok_or("Der Modellprozess fehlt in dieser Installation. Bitte die App neu installieren.")?;
-        if let Some((erstes, zweites)) = teile {
-            let info = sorgfalt::verfahren_info((&erstes.name, &erstes.sha256), (&zweites.name, &zweites.sha256));
-            return Ok((
-                None,
-                Some(SorgfaltVerfahren { programm, erstes, zweites, info, abbrechen: self.analyse_abbrechen.clone(), zwischenspeicher: self.zwischenspeicher(projekt), melder }),
-            ));
-        }
-        let e = eintrag(&aktiv).map_err(|_| "Das aktive Modell ist nicht mehr geladen. Wähle in den Einstellungen ein anderes.".to_string())?;
-        let datei = self.geprueft(&e, None)?;
-        Ok((Some(Box::new(SprachmodellVerfahren { programm, modell: datei, info: sm::verfahren_info(&e.name, &e.sha256), abbrechen: self.analyse_abbrechen.clone() })), None))
+        Ok(Bereit { programm, erstes, zweites })
     }
+}
+
+/// Womit gerechnet wird ([`Modelle::bereit`]).
+struct Bereit {
+    programm: PathBuf,
+    erstes: Teil,
+    /// Nur im Sorgfaltsmodus.
+    zweites: Option<Teil>,
 }
 
 /// Gibt die laufende Arbeit frei, auch bei einem Fehler.
@@ -1114,9 +1147,96 @@ pub(crate) enum Rueckmeldung {
     Fehler(u64, String),
 }
 
-/// Startet einen Modellprozess, schickt ihm die Anfragen (fertige JSON-Zeilen) und meldet jede
-/// Antwort an `je`, bis `erwartet` Antworten da sind. `je` gibt `false` zurück, um abzubrechen.
-/// Wird `abbrechen` gesetzt, endet der Prozess sofort.
+/// Ein laufender Modellprozess, der eine Runde Anfragen nach der anderen beantwortet. So wird das
+/// Modell nur einmal geladen, auch wenn sich die nächsten Fragen erst aus den Antworten ergeben.
+pub(crate) struct Gespraech {
+    prozess: Hilfsprozess,
+    ein: ChildStdin,
+}
+
+impl Gespraech {
+    /// Startet den Modellprozess und wartet, bis das Modell geladen ist.
+    pub(crate) fn beginnen(programm: &Path, modell: &Path, argumente: &[String], abbrechen: &Arc<AtomicBool>) -> Result<Gespraech, Abbruch> {
+        let (mut prozess, ein) = Hilfsprozess::starten("Modellprozess", befehl(programm, modell, argumente), abbrechen, LADEN_MAX)
+            .map_err(|e| Abbruch::Fehler(format!("Der Modellprozess startet nicht ({e}).")))?;
+        match prozess.zeile().and_then(|z| serde_json::from_str::<Meldung>(&z).ok()) {
+            Some(Meldung::Bereit { .. }) => Ok(Gespraech { prozess, ein }),
+            Some(Meldung::Fehler { text, .. }) => {
+                prozess.beenden(true);
+                Err(Abbruch::Fehler(text))
+            }
+            _ => Err(match prozess.unerwartet() {
+                Ende::Abgebrochen => Abbruch::Abgebrochen,
+                Ende::Verstummt => Abbruch::Fehler("Das Laden des Modells dauerte länger als eine Stunde und wurde beendet. Reicht der Arbeitsspeicher für dieses Modell?".into()),
+                Ende::Unerwartet => Abbruch::Fehler("Der Modellprozess hat sich beim Start beendet. Reicht der Arbeitsspeicher für dieses Modell?".into()),
+            }),
+        }
+    }
+
+    /// Schickt Anfragen (fertige JSON-Zeilen) und meldet jede Antwort an `je`, bis `erwartet`
+    /// Antworten da sind. `je` gibt `false` zurück, um abzubrechen. Wird abgebrochen oder geht
+    /// etwas schief, ist der Prozess beendet; sonst kommt das Gespräch für die nächste Runde zurück.
+    pub(crate) fn fragen(self, anfragen: Vec<String>, erwartet: usize, je: &mut dyn FnMut(Rueckmeldung) -> bool) -> Result<Gespraech, Abbruch> {
+        let Gespraech { mut prozess, mut ein } = self;
+        prozess.schweigen_bis(SCHWEIGEN_MAX);
+        // Schreiben in einem eigenen Faden, damit Lesen und Schreiben sich nicht blockieren.
+        let schreiber = std::thread::spawn(move || {
+            for a in anfragen {
+                if writeln!(ein, "{a}").and_then(|()| ein.flush()).is_err() {
+                    break;
+                }
+            }
+            ein
+        });
+        let mut rest = erwartet;
+        let mut fehler: Option<Abbruch> = None;
+        while rest > 0 && fehler.is_none() {
+            let Some(zeile) = prozess.zeile() else {
+                let ende = prozess.unerwartet();
+                let _ = schreiber.join();
+                return Err(match ende {
+                    Ende::Abgebrochen => Abbruch::Abgebrochen,
+                    Ende::Verstummt => Abbruch::Fehler("Der Modellprozess hat mehrere Stunden lang nicht geantwortet und wurde beendet. Starte die Analyse noch einmal.".into()),
+                    Ende::Unerwartet => Abbruch::Fehler("Der Modellprozess hat sich unerwartet beendet. Reicht der Arbeitsspeicher für dieses Modell?".into()),
+                });
+            };
+            let r = match serde_json::from_str::<Meldung>(&zeile) {
+                Ok(Meldung::Antwort { id, text, .. }) => Rueckmeldung::Antwort(id, text),
+                Ok(Meldung::Fehler { id: Some(id), text }) => Rueckmeldung::Fehler(id, text),
+                Ok(Meldung::Fehler { id: None, text }) => {
+                    fehler = Some(Abbruch::Fehler(text));
+                    break;
+                }
+                _ => continue,
+            };
+            rest -= 1;
+            if !je(r) {
+                fehler = Some(Abbruch::Abgebrochen);
+            }
+        }
+        if let Some(f) = fehler {
+            prozess.beenden(true);
+            let _ = schreiber.join();
+            return Err(f);
+        }
+        let ein = schreiber.join().map_err(|_| Abbruch::Fehler("Der Modellprozess nimmt keine Anfragen mehr an.".into()))?;
+        Ok(Gespraech { prozess, ein })
+    }
+
+    /// Alles ist beantwortet: den Prozess auslaufen lassen.
+    pub(crate) fn beenden(self) {
+        // Das Ende seiner Eingabe sagt dem Prozess, dass nichts mehr kommt.
+        drop(self.ein);
+        self.prozess.beenden(false);
+    }
+
+    /// Den Prozess sofort beenden.
+    pub(crate) fn abbrechen(self) {
+        self.prozess.beenden(true);
+    }
+}
+
+/// Ein Gespräch mit genau einer Runde. `je` erfährt zuerst, dass der Prozess bereit ist.
 pub(crate) fn fragen(
     programm: &Path,
     modell: &Path,
@@ -1126,67 +1246,13 @@ pub(crate) fn fragen(
     abbrechen: &Arc<AtomicBool>,
     je: &mut dyn FnMut(Rueckmeldung) -> bool,
 ) -> Result<(), Abbruch> {
-    let (mut prozess, mut ein) = Hilfsprozess::starten("Modellprozess", befehl(programm, modell, argumente), abbrechen, LADEN_MAX)
-        .map_err(|e| Abbruch::Fehler(format!("Der Modellprozess startet nicht ({e}).")))?;
-    match prozess.zeile().and_then(|z| serde_json::from_str::<Meldung>(&z).ok()) {
-        Some(Meldung::Bereit { .. }) => {}
-        Some(Meldung::Fehler { text, .. }) => {
-            prozess.beenden(true);
-            return Err(Abbruch::Fehler(text));
-        }
-        _ => {
-            return Err(match prozess.unerwartet() {
-                Ende::Abgebrochen => Abbruch::Abgebrochen,
-                Ende::Verstummt => Abbruch::Fehler("Das Laden des Modells dauerte länger als eine Stunde und wurde beendet. Reicht der Arbeitsspeicher für dieses Modell?".into()),
-                Ende::Unerwartet => Abbruch::Fehler("Der Modellprozess hat sich beim Start beendet. Reicht der Arbeitsspeicher für dieses Modell?".into()),
-            });
-        }
-    }
-    prozess.schweigen_bis(SCHWEIGEN_MAX);
+    let g = Gespraech::beginnen(programm, modell, argumente, abbrechen)?;
     if !je(Rueckmeldung::Bereit) {
-        prozess.beenden(true);
+        g.abbrechen();
         return Err(Abbruch::Abgebrochen);
     }
-    // Schreiben in einem eigenen Faden, damit Lesen und Schreiben sich nicht blockieren.
-    let schreiber = std::thread::spawn(move || {
-        for a in anfragen {
-            if writeln!(ein, "{a}").and_then(|()| ein.flush()).is_err() {
-                break;
-            }
-        }
-    });
-    let mut rest = erwartet;
-    let mut fehler: Option<Abbruch> = None;
-    while rest > 0 && fehler.is_none() {
-        let Some(zeile) = prozess.zeile() else {
-            let ende = prozess.unerwartet();
-            let _ = schreiber.join();
-            return Err(match ende {
-                Ende::Abgebrochen => Abbruch::Abgebrochen,
-                Ende::Verstummt => Abbruch::Fehler("Der Modellprozess hat mehrere Stunden lang nicht geantwortet und wurde beendet. Starte die Analyse noch einmal.".into()),
-                Ende::Unerwartet => Abbruch::Fehler("Der Modellprozess hat sich unerwartet beendet. Reicht der Arbeitsspeicher für dieses Modell?".into()),
-            });
-        };
-        let r = match serde_json::from_str::<Meldung>(&zeile) {
-            Ok(Meldung::Antwort { id, text, .. }) => Rueckmeldung::Antwort(id, text),
-            Ok(Meldung::Fehler { id: Some(id), text }) => Rueckmeldung::Fehler(id, text),
-            Ok(Meldung::Fehler { id: None, text }) => {
-                fehler = Some(Abbruch::Fehler(text));
-                break;
-            }
-            _ => continue,
-        };
-        rest -= 1;
-        if !je(r) {
-            fehler = Some(Abbruch::Abgebrochen);
-        }
-    }
-    prozess.beenden(fehler.is_some());
-    let _ = schreiber.join();
-    match fehler {
-        Some(f) => Err(f),
-        None => Ok(()),
-    }
+    g.fragen(anfragen, erwartet, je)?.beenden();
+    Ok(())
 }
 
 impl Verfahren for SprachmodellVerfahren {
@@ -1384,7 +1450,7 @@ done"#
         assert_eq!(s.sorgfalt.bytes, katalog(sorgfalt::ZWEITES).bytes);
         assert!(m.aktivieren(sorgfalt::KENNUNG).unwrap_err().contains("fehlt"));
         assert!(m.aktivieren(sorgfalt::ERSTES).unwrap_err().contains("zusammen"));
-        assert!(m.verfahren("p1", kein_melder()).err().unwrap().starts_with("Richte zuerst"));
+        assert!(m.verfahren("p1", kein_melder(), None).err().unwrap().starts_with("Richte zuerst"));
         // Das zweite dazu: Der Sorgfaltsmodus ist vollständig und gemessen (vorläufig).
         let (_d, m) = mit_modellen(&[sorgfalt::ERSTES, sorgfalt::ZWEITES]);
         let s = m.stand();
@@ -1394,7 +1460,7 @@ done"#
         let g = s.sorgfalt.guete.expect("gemessen");
         assert_eq!(g.stufe, sentiment_kern::guete::Stufe::Vorlaeufig);
         // Das Verfahren braucht den Modellprozess (fehlt im Test).
-        let e = m.verfahren("p1", kein_melder()).err().unwrap();
+        let e = m.verfahren("p1", kein_melder(), None).err().unwrap();
         assert!(e.contains("Modellprozess") || e.contains("Prozessor"), "{e}");
     }
 
@@ -1434,7 +1500,7 @@ done"#
         assert!(!m.stand().sorgfalt.bereit);
         // Das letzte einzelne löschen: Der übrige Teil allein ist nicht nutzbar.
         assert_eq!(m.loeschen("qwen3-4b-q4km").unwrap(), None);
-        assert!(m.verfahren("p1", kein_melder()).err().unwrap().starts_with("Richte zuerst ein Sprachmodell ein"));
+        assert!(m.verfahren("p1", kein_melder(), None).err().unwrap().starts_with("Richte zuerst ein Sprachmodell ein"));
         assert_eq!(m.loeschen(sorgfalt::ZWEITES).unwrap(), None);
         let s = m.stand();
         assert!(s.geladen.is_empty() && s.aktiv.is_none());
@@ -1482,6 +1548,11 @@ done"#
         m.analyse_beenden();
         m.zwischenspeicher_loeschen("a");
         assert!(m.unterbrochene().is_empty());
+        // Eine angehaltene Zusammenfassung ist keine angehaltene Analyse.
+        std::fs::write(m.worum_speicher("a"), b"{}\n").unwrap();
+        assert!(m.unterbrochene().is_empty());
+        m.alles_loeschen("a");
+        assert!(!m.worum_speicher("a").exists());
     }
 
     #[test]

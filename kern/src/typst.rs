@@ -2,8 +2,9 @@
 //! PDF, JPEG und PNG.
 //!
 //! Dieselben Teile in derselben Reihenfolge wie der HTML-Bericht (siehe [`crate::bericht`] und
-//! [`crate::erzaehlung`]): vorne die Erzählung, die erste Seite wie ein Titelblatt mit Antwort,
-//! Tacho und Kacheln; hinten „Weitere Informationen“. Gesetzt in Open Sans für A4. Alle Texte
+//! [`crate::erzaehlung`]): die erste Seite erzählt, worum es geht, dann folgt, wie darüber
+//! geschrieben wird, dann die Quellen und zuletzt die „Einzelheiten“. Papier lässt sich nicht
+//! aufklappen; deshalb beginnen sie auf einer neuen Seite. Gesetzt in Open Sans für A4. Alle Texte
 //! aus Quellen und Projekt werden maskiert: Jedes ASCII-Satzzeichen bekommt einen Rückstrich,
 //! damit Typst nichts davon als Auszeichnung liest.
 
@@ -75,12 +76,14 @@ const VORSPANN: &str = r##"#let dunkel = rgb("#1d2430")
 #show heading.where(level: 2): it => block(above: 2.6em, below: 1em, sticky: true, text(size: 15pt, weight: 700, it.body))
 #show heading.where(level: 3): it => block(above: 1.9em, below: 0.95em, sticky: true, text(size: 11pt, weight: 600, it.body))
 #show heading.where(level: 4): it => block(above: 0pt, below: 0.75em, sticky: true, text(weight: 700, it.body))
+#show heading.where(level: 5): it => block(above: 1.6em, below: 0.8em, sticky: true, text(size: 10pt, weight: 600, it.body))
 #show link: set text(fill: akzent)
 #show raw: set text(font: "Open Sans", size: 7pt, fill: leise)
 #let hinweis(inhalt) = text(size: 8.5pt, fill: leise, inhalt)
 #let lesehilfe(inhalt) = block(above: 0pt, below: 1.4em, width: 90%, sticky: true, text(size: 9.5pt, fill: leise, inhalt))
 #let etikett(inhalt) = text(size: 7.5pt, weight: 700, fill: leise, tracking: 0.08em, upper(inhalt))
 #let erzaehlt(inhalt) = block(above: 0pt, below: 1.1em, width: 94%, sticky: true, text(size: 10.5pt, inhalt))
+#let nummer(inhalt) = box(baseline: -2.5pt, inset: (x: 2.6pt, y: 1.3pt), radius: 5pt, fill: flaeche, stroke: 0.4pt + linie, text(size: 5.8pt, weight: 600, fill: leise, number-width: "tabular", inhalt))
 #let punkt(farbe) = box(width: 6.5pt, height: 6.5pt, radius: 3.25pt, fill: farbe)
 #let karte(breite: 100%, hoehe: auto, fuellung: white, inhalt) = block(width: breite, height: hoehe, inset: (x: 12pt, y: 11pt), radius: 8pt, stroke: 0.6pt + linie, fill: fuellung, breakable: false, inhalt)
 #let gleich(spalten: 2, abstand: 8pt, ..teile) = layout(g => {
@@ -189,9 +192,98 @@ struct Mass {
 const A4: Mass = Mass { breite_cm: BREITE_CM, titel_pt: 30.0, antwort_pt: 15.0, tacho_cm: 5.4, wolke_hoehe_cm: 8.5 };
 const KURZ: Mass = Mass { breite_cm: 16.9, titel_pt: 25.0, antwort_pt: 14.0, tacho_cm: 5.2, wolke_hoehe_cm: 7.0 };
 
-/// Kopf: Überzeile mit Kennzeichen, Titel, Antwort mit Einordnung neben dem Tacho, Eckdaten,
-/// Vorbehalt.
-fn kopf(e: &Erzaehlung, zahlen: &Kennzahlen, m: Mass) -> String {
+/// Kopf: Überzeile mit Kennzeichen, Titel und was ausgewertet wurde.
+fn kopf(e: &Erzaehlung, m: Mass) -> String {
+    let k = &e.kopf;
+    let marke = k
+        .kennzeichen
+        .as_ref()
+        .map(|z| format!(" #h(6pt) #box(baseline: 0.3pt, inset: (x: 6pt, y: 2.5pt), radius: 7pt, fill: rgb(\"#fff6e0\"), text(size: 7.5pt, weight: 600, fill: rgb(\"#7a5300\"), tracking: 0.02em)[{}])", t(z)))
+        .unwrap_or_default();
+    format!(
+        "#block(above: 0pt, below: 0pt)[#text(size: 8pt, weight: 700, fill: akzent, tracking: 0.12em)[{}]{marke}]\n#block(above: 10pt, below: 0pt, text(size: {}pt, weight: 800, tracking: -0.015em, hyphenate: false, par(leading: 0.32em)[{}]))\n#block(above: 13pt, below: 0pt, text(size: 8.5pt, fill: leise)[{}])\n",
+        t(&k.ueberzeile.to_uppercase()),
+        m.titel_pt,
+        t(&k.titel),
+        t(&k.grundlage)
+    )
+}
+
+/// Kleine Nummern der Quellen hinter einem Absatz.
+fn verweise(quellen: &[erzaehlung::Verweis]) -> String {
+    if quellen.is_empty() {
+        return String::new();
+    }
+    let nummern: Vec<String> = quellen.iter().map(|v| format!("#nummer[{}]", v.nummer)).collect();
+    format!("#h(3pt)#box[{}]", nummern.join("#h(1.5pt)"))
+}
+
+/// „Worum es geht“: Schlagzeile, Einstieg, Eckdaten und Kapitel.
+fn worum(e: &Erzaehlung, groesse_pt: f64) -> String {
+    let Some(w) = &e.worum else { return String::new() };
+    let mut s = String::from("#v(26pt, weak: true)\n");
+    match &w.ueberschrift {
+        Some(titel) => {
+            let _ =
+                writeln!(s, "#block(above: 0pt, below: 10pt, sticky: true, text(size: 7.5pt, weight: 700, fill: akzent, tracking: 0.12em)[{}])", t(&w.ueberzeile.to_uppercase()));
+            let _ = writeln!(s, "#[#show heading: it => block(above: 0pt, below: 0pt, sticky: true, text(size: {:.1}pt, weight: 800, tracking: -0.01em, hyphenate: false, par(leading: 0.36em, it.body)))\n== {}\n]", groesse_pt * 1.8, t(titel));
+        }
+        None => {
+            let _ = writeln!(s, "== {}", t(&w.ueberzeile));
+        }
+    }
+    let _ = writeln!(s, "#block(above: 15pt, below: 0pt, text(size: {:.1}pt, par(leading: 0.7em)[{}{}]))", groesse_pt * 1.14, t(&w.einstieg.text), verweise(&w.einstieg.quellen));
+    if !w.eckdaten.is_empty() {
+        s.push_str(&fakten(&w.eckdaten));
+    }
+    for k in &w.kapitel {
+        if let Some(titel) = &k.titel {
+            let _ = writeln!(s, "#block(above: 18pt, below: 0pt, sticky: true, text(size: {groesse_pt}pt, weight: 700)[{}])", t(titel));
+        }
+        let _ = writeln!(
+            s,
+            "#block(above: {}pt, below: 0pt, text(size: {groesse_pt}pt, par(leading: 0.72em)[{}{}]))",
+            if k.titel.is_some() { 9 } else { 13 },
+            t(&k.text),
+            verweise(&k.quellen)
+        );
+    }
+    let _ = writeln!(s, "#block(above: 14pt, below: 0pt, text(size: 7.5pt, fill: leise)[{}])\n", t(&w.hinweis));
+    s
+}
+
+/// So viele Zeichen einer Geschichte passen sicher auf die Titelseite.
+const TITELSEITE_ZEICHEN: usize = 2900;
+
+/// Länge der Geschichte in Zeichen; eine Zwischenüberschrift nimmt so viel Platz wie zwei Zeilen.
+fn zeichen(w: &erzaehlung::Worum) -> usize {
+    let lang = |x: &str| x.chars().count();
+    let titel = w.kapitel.iter().filter(|k| k.titel.is_some()).count();
+    lang(&w.einstieg.text) + w.kapitel.iter().map(|k| lang(&k.text)).sum::<usize>() + lang(&w.hinweis) / 2 + 180 * titel + 90 * w.eckdaten.len().div_ceil(4)
+}
+
+/// Angaben nebeneinander, höchstens vier in einer Reihe: der Wert groß, darunter, was er ist.
+fn fakten(liste: &[erzaehlung::Fakt]) -> String {
+    let zellen: Vec<String> = liste
+        .iter()
+        .map(|f| {
+            format!(
+                "[#text(size: 12.5pt, weight: 800, number-width: \"tabular\", hyphenate: false)[{}] #linebreak() #text(size: 8pt, fill: leise)[{}]]",
+                t(&f.wert),
+                t(&f.bezeichnung)
+            )
+        })
+        .collect();
+    format!(
+        "#block(above: 15pt, below: 0pt, width: 100%, inset: (y: 10pt), stroke: (top: 0.5pt + linie, bottom: 0.5pt + linie))[#set par(leading: 0.5em); #grid(columns: (1fr,) * {}, column-gutter: 14pt, row-gutter: 10pt, {})]\n",
+        liste.len().min(4),
+        zellen.join(", ")
+    )
+}
+
+/// Die Antwort in einem Satz mit Einordnung, daneben der Tacho, darunter der Vorbehalt zum
+/// Verfahren in einem Satz.
+fn antwort(e: &Erzaehlung, zahlen: &Kennzahlen, m: Mass) -> String {
     let k = &e.kopf;
     let unterschrift = e.blick.tacho.as_ref().map_or_else(String::new, |z| {
         format!(
@@ -200,20 +292,8 @@ fn kopf(e: &Erzaehlung, zahlen: &Kennzahlen, m: Mass) -> String {
             t(&z.spanne_satz)
         )
     });
-    let marke = k
-        .kennzeichen
-        .as_ref()
-        .map(|z| format!(" #h(6pt) #box(baseline: 0.3pt, inset: (x: 6pt, y: 2.5pt), radius: 7pt, fill: rgb(\"#fff6e0\"), text(size: 7.5pt, weight: 600, fill: rgb(\"#7a5300\"), tracking: 0.02em)[{}])", t(z)))
-        .unwrap_or_default();
     let mut s = format!(
-        "#block(above: 0pt, below: 0pt)[#text(size: 8pt, weight: 700, fill: akzent, tracking: 0.12em)[{}]{marke}]\n#block(above: 10pt, below: 0pt, text(size: {}pt, weight: 800, tracking: -0.015em, hyphenate: false, par(leading: 0.32em)[{}]))\n",
-        t(&k.ueberzeile.to_uppercase()),
-        m.titel_pt,
-        t(&k.titel)
-    );
-    let _ = writeln!(
-        s,
-        "#block(above: 16pt, below: 0pt, width: 100%, grid(columns: (1fr, {}cm), column-gutter: 22pt, align: (left + horizon, center + horizon), [#text(size: {}pt, weight: 600, hyphenate: false, par(leading: 0.5em)[{}]) #block(above: 8pt, below: 0pt, text(size: {:.1}pt, fill: leise)[{}])], [#{} {}]))\n",
+        "#block(above: 16pt, below: 0pt, width: 100%, grid(columns: (1fr, {}cm), column-gutter: 22pt, align: (left + horizon, center + horizon), [#text(size: {}pt, weight: 600, hyphenate: false, par(leading: 0.5em)[{}]) #block(above: 11pt, below: 0pt, text(size: {:.1}pt, fill: leise)[{}])], [#{} {}]))\n\n",
         m.tacho_cm,
         m.antwort_pt,
         t(&k.antwort),
@@ -222,32 +302,22 @@ fn kopf(e: &Erzaehlung, zahlen: &Kennzahlen, m: Mass) -> String {
         svg_bild(&crate::tacho::svg(zahlen, "ta-"), &format!("{}cm", m.tacho_cm)),
         unterschrift
     );
-    if !k.fakten.is_empty() {
-        let zellen: Vec<String> = k
-            .fakten
-            .iter()
-            .map(|f| format!("[#text(size: 15pt, weight: 800, number-width: \"tabular\")[{}] #linebreak() #text(size: 8.5pt, fill: leise)[{}]]", t(&f.wert), t(&f.bezeichnung)))
-            .collect();
-        let _ = writeln!(s, "#block(above: 18pt, below: 0pt)[#set par(leading: 0.5em); #grid(columns: {}, column-gutter: 26pt, {})]", k.fakten.len(), zellen.join(", "));
+    if let (Some(v), Some(z)) = (&k.vorschau_kurz, &k.kennzeichen) {
+        let _ = writeln!(
+            s,
+            "#block(width: 100%, above: 14pt, below: 0pt, inset: (x: 10pt, y: 7pt), radius: 6pt, fill: rgb(\"#fff6e0\"), text(size: 8.5pt, fill: rgb(\"#7a5300\"))[*{}.* {}])\n",
+            t(z),
+            t(v)
+        );
     }
-    let _ = writeln!(s, "#block(above: 14pt, below: 0pt, text(size: 8.5pt, fill: leise)[{}])\n", t(&k.vorbehalt));
     s
 }
 
-/// Der Hinweis bei „Vorläufig“ und „Vorschau“ in voller Länge.
-fn vorschau_hinweis(e: &Erzaehlung) -> String {
-    let (Some(v), Some(z)) = (&e.kopf.vorschau, &e.kopf.kennzeichen) else { return String::new() };
-    format!(
-        "#block(width: 100%, above: 14pt, below: 0pt, inset: (x: 10pt, y: 8pt), radius: (right: 4pt), fill: rgb(\"#fff6e0\"), stroke: (left: 3pt + rgb(\"#e0a100\")), text(size: 8.5pt, fill: rgb(\"#7a5300\"))[*{}.* {}])\n",
-        t(z),
-        t(v)
-    )
-}
-
-/// „Kurz gesagt“: die Zusammenfassung in Worten, der letzte Absatz (Vorbehalt) kleiner.
+/// Das Bild in wenigen Sätzen, der letzte Absatz (Vorbehalt) kleiner; mit Überschrift „Kurz
+/// gesagt“, wenn keine Geschichte davor steht.
 fn kurz(e: &Erzaehlung, groesse_pt: f64) -> String {
     let k = &e.kurz;
-    let mut s = format!("== {}\n", t(&k.ueberschrift));
+    let mut s = if e.stimmung.is_none() { format!("== {}\n", t(&k.ueberschrift)) } else { "#v(16pt, weak: true)\n".into() };
     for (i, x) in k.absaetze.iter().enumerate() {
         let schluss = i > 0 && i + 1 == k.absaetze.len();
         let (g, farbe) = if schluss { (groesse_pt * 0.8, "leise") } else { (groesse_pt, "dunkel") };
@@ -257,13 +327,21 @@ fn kurz(e: &Erzaehlung, groesse_pt: f64) -> String {
     s
 }
 
-/// Auf einen Blick: drei Kacheln nebeneinander, darunter die Verteilung.
-fn blick(e: &Erzaehlung, ueberschrift: bool) -> String {
+/// Setzt die Überschriften eines Teils tiefer, damit er unter „Einzelheiten“ steht.
+fn tiefer(teil: &str) -> String {
+    teil.split_inclusive('\n')
+        .map(|z| match z {
+            z if z.starts_with("=== ") => format!("=={z}"),
+            z if z.starts_with("== ") => format!("={z}"),
+            z => z.to_string(),
+        })
+        .collect()
+}
+
+/// Drei Kacheln nebeneinander, darunter die Verteilung.
+fn kacheln(e: &Erzaehlung) -> String {
     let b = &e.blick;
     let mut s = String::new();
-    if ueberschrift {
-        let _ = writeln!(s, "== {}\n#erzaehlt[{}]", t(&b.ueberschrift), t(&b.erzaehlt));
-    }
     let kacheln: Vec<String> = b
         .kacheln
         .iter()
@@ -294,11 +372,28 @@ fn blick(e: &Erzaehlung, ueberschrift: bool) -> String {
         .map(|x| format!("#punkt({}) {} {}", rgb(x.klasse), t(&x.bezeichnung), x.anzahl))
         .collect();
     let _ = writeln!(s, "#v(10pt)\n#{}\n#v(-1pt)\n#hinweis[{}]", svg_gestreckt(&grafik::balken(&teile, 640.0, 12.0, "Verteilung"), 7.0), legende.join(" #h(1.2em) "));
-    if !b.nebenbei.is_empty() {
-        let _ = writeln!(s, "\n#hinweis[{}]", t(&b.nebenbei.join(" ")));
+    s.push('\n');
+    s
+}
+
+/// Was die Zahlen bedeuten: das Gezählte in Worten und wie man Tacho und Spannen liest.
+fn zahlen_erklaert(e: &Erzaehlung) -> String {
+    let b = &e.blick;
+    let mut s = format!("=== Was die Zahlen bedeuten\n{}\n", t(&b.erzaehlt));
+    for x in b.nebenbei.iter().chain(b.tacho.iter().map(|z| &z.lesehilfe)) {
+        let _ = writeln!(s, "\n{}", t(x));
     }
-    if let Some(z) = &b.tacho {
-        let _ = writeln!(s, "\n#hinweis[{}]", t(&z.lesehilfe));
+    s.push('\n');
+    s
+}
+
+/// Was jede Quelle sagt, mit ihrer Nummer.
+fn je_quelle(e: &Erzaehlung) -> String {
+    let Some(w) = e.worum.as_ref().filter(|w| !w.je_quelle.is_empty()) else { return String::new() };
+    let mut s = String::from("=== Was jede Quelle sagt\n");
+    for q in &w.je_quelle {
+        let _ =
+            writeln!(s, "#block(above: 9pt, below: 0pt, breakable: false)[*{}*{} #linebreak() {}]", t(q.titel.as_deref().unwrap_or_default()), verweise(&q.quellen), t(&q.text));
     }
     s.push('\n');
     s
@@ -518,7 +613,7 @@ fn sicherheit(e: &Erzaehlung) -> String {
     let punkte: Vec<String> =
         x.punkte.iter().map(|q| format!("[#text(size: 10pt, weight: 600)[{}] #v(-3pt) #text(size: 9pt, fill: leise)[{}]]", t(&q.titel), t(&q.text))).collect();
     format!(
-        "#block(above: 2.4em, width: 100%, inset: 16pt, radius: 12pt, stroke: 0.6pt + linie, breakable: false)[#text(size: 15pt, heading(level: 4)[{}]) #v(6pt) #grid(columns: (1fr, 1fr), column-gutter: 20pt, row-gutter: 14pt, {}) #v(6pt) #line(length: 100%, stroke: 0.4pt + linie) #v(2pt) #text(size: 9.5pt, weight: 600)[{}]]\n\n",
+        "#block(above: 2.4em, width: 100%, inset: 16pt, radius: 12pt, stroke: 0.6pt + linie, breakable: false)[#heading(level: 3)[{}] #grid(columns: (1fr, 1fr), column-gutter: 20pt, row-gutter: 14pt, {}) #v(6pt) #line(length: 100%, stroke: 0.4pt + linie) #v(2pt) #text(size: 9.5pt, weight: 600)[{}]]\n\n",
         t(&x.ueberschrift),
         punkte.join(", "),
         t(&x.schluss)
@@ -543,7 +638,7 @@ fn erklaerung(e: &Erzaehlung) -> String {
         })
         .collect();
     let mut s = format!(
-        "#block(above: 2.4em, width: 100%, inset: (x: 16pt, y: 16pt), radius: 12pt, fill: flaeche, breakable: false)[#text(size: 15pt, heading(level: 4)[{}]) #text(size: 11pt)[{}] #v(8pt) #grid(columns: (1fr, 1fr, 1fr), column-gutter: 14pt, {})",
+        "#block(above: 2.4em, width: 100%, inset: (x: 16pt, y: 16pt), radius: 12pt, fill: flaeche, breakable: false)[#heading(level: 3)[{}] #text(size: 10pt)[{}] #v(8pt) #grid(columns: (1fr, 1fr, 1fr), column-gutter: 14pt, {})",
         t(&er.ueberschrift),
         t(&er.einleitung),
         schritte.join(", ")
@@ -565,9 +660,10 @@ fn quellen(e: &Erzaehlung, kurz: bool) -> String {
             teile.push(k.zusammenfassung.split(" · ").map(|x| t(&zusammen(x))).collect::<Vec<_>>().join(" · "));
             let _ = write!(
                 s,
-                " #block(above: 5pt, below: 0pt, grid(columns: (12pt, 1fr), column-gutter: 5pt, align: horizon, {}, text(size: 8.5pt)[*{}* #h(3pt) #text(fill: leise)[{}]]))",
+                " #block(above: 5pt, below: 0pt, grid(columns: (12pt, 1fr), column-gutter: 5pt, align: horizon, {}, text(size: 8.5pt)[*{}*{} #h(3pt) #text(fill: leise)[{}]]))",
                 svg_bild(&grafik::symbol(k.symbol), "11pt"),
                 t(&k.titel),
+                k.nummer.filter(|_| e.worum.is_some()).map(|n| format!(" #nummer[{n}]")).unwrap_or_default(),
                 teile.join(" · ")
             );
         }
@@ -579,9 +675,10 @@ fn quellen(e: &Erzaehlung, kurz: bool) -> String {
         .iter()
         .map(|k| {
             let mut c = format!(
-                "[#grid(columns: (auto, 1fr), column-gutter: 6pt, align: horizon, box(width: 18pt, height: 18pt, radius: 5pt, fill: flaeche, align(center + horizon, {})), etikett[{}]) #v(2pt) #text(size: 10.5pt, weight: 600)[{}]",
+                "[#grid(columns: (auto, 1fr, auto), column-gutter: 6pt, align: horizon, box(width: 18pt, height: 18pt, radius: 5pt, fill: flaeche, align(center + horizon, {})), etikett[{}], [{}]) #v(2pt) #text(size: 10.5pt, weight: 600)[{}]",
                 svg_bild(&grafik::symbol(k.symbol), "11pt"),
                 t(&k.art),
+                k.nummer.map(|n| format!("#nummer[#text(size: 7.5pt)[{n}]]")).unwrap_or_default(),
                 t(&k.titel)
             );
             match (&k.adresse, &k.herkunft) {
@@ -714,13 +811,20 @@ fn liste(eintraege: &[(&str, String)]) -> String {
     format!("#grid(columns: (3.4cm, 1fr), column-gutter: 10pt, row-gutter: 9pt, {})\n", zellen.join(", "))
 }
 
-/// Weitere Informationen: alles für Fachleute.
-fn weitere(p: &Projekt, a: &Analyse, e: &Erzaehlung) -> String {
+/// Genaue Zahlen, Methode, Messungen, Begriffe und Prüfsummen.
+fn nachpruefen(p: &Projekt, a: &Analyse, e: &Erzaehlung) -> String {
     let k = &a.kennzahlen;
-    let mut s = format!("#pagebreak(weak: true)\n#[\n#set text(size: 9pt)\n== {}\n#lesehilfe[{}]\n", t(&e.weitere.ueberschrift), t(&e.weitere.lesehilfe));
-    s.push_str("=== Genaue Anteile\n");
+    let mut s = String::from("#[\n#set text(size: 9pt)\n=== Genaue Anteile\n");
     s.push_str(&genaue_anteile(k, crate::entscheidung::zaehlen(a)));
     s.push_str("=== Methode\n");
+    if let (Some(v), Some(z)) = (&e.kopf.vorschau, &e.kopf.kennzeichen) {
+        let _ = writeln!(
+            s,
+            "#block(width: 100%, above: 0pt, below: 11pt, inset: (x: 10pt, y: 8pt), radius: 6pt, fill: rgb(\"#fff6e0\"), text(fill: rgb(\"#7a5300\"))[*{}.* {}])",
+            t(z),
+            t(v)
+        );
+    }
     s.push_str(&liste(&methode(p, a)));
     let messungen: Vec<&crate::referenz::Referenzmessung> = a.verfahren.referenz.iter().chain(a.verfahren.weitere_referenzen.iter()).collect();
     if !messungen.is_empty() {
@@ -795,9 +899,9 @@ fn weitere(p: &Projekt, a: &Analyse, e: &Erzaehlung) -> String {
         s.push_str("=== Häufigste Wörter\n");
         s.push_str(&w);
     }
-    s.push_str("=== Begriffe\n");
+    s.push_str("=== Fachbegriffe\n");
     s.push_str(&liste(&begriffe(a)));
-    s.push_str("=== Quellen und Prüfsummen\n");
+    s.push_str("=== Prüfsummen der Quellen\n");
     for (i, q) in p.quellen.iter().enumerate() {
         let mut angaben = vec![t(&q.titel)];
         if let Some(h) = q.herkunft.as_ref().filter(|h| **h != q.titel) {
@@ -830,7 +934,7 @@ const INHALT: &str = r#"#context {
     #set text(size: 8.5pt)
     #grid(columns: (1fr, 1fr), column-gutter: 32pt, row-gutter: 6pt, ..range(n).map(i => range(2).map(j => eintrag(h.at(i + j * n, default: none)))).flatten())]
   let frei = 29.7cm - 2.4cm - here().position().y
-  if measure(inhalt).height + 0.8cm <= frei { place(bottom + left, inhalt) }
+  if here().page() == 1 and measure(inhalt).height + 0.8cm <= frei { place(bottom + left, inhalt) }
 }
 "#;
 
@@ -853,36 +957,53 @@ pub fn bericht(p: &Projekt, a: &Analyse, programm: &str) -> String {
 
     // Erste Seite: wie ein Titelblatt, unten der Inhalt.
     s.push_str("#place(top + left, dx: -2.2cm, dy: -2.2cm, rect(width: 21cm, height: 6pt, fill: akzent, stroke: none))\n#v(0.9cm)\n");
-    s.push_str(&kopf(&e, k, A4));
-    s.push_str(&vorschau_hinweis(&e));
-    s.push_str(&kurz(&e, 11.5));
+    s.push_str(&kopf(&e, A4));
+    if e.worum.is_some() {
+        s.push_str(&worum(&e, 10.5));
+    } else {
+        s.push_str(&antwort(&e, k, A4));
+        s.push_str(&kurz(&e, 11.5));
+    }
     s.push_str(INHALT);
-    s.push_str("#pagebreak(weak: true)\n");
+    // Eine Geschichte, die auf die zweite Seite reicht, geht dort ohne Umbruch weiter. Typst
+    // selbst zu fragen, auf welcher Seite sie endet, brächte die Seitenzahlen durcheinander.
+    if e.worum.as_ref().is_none_or(|w| zeichen(w) <= TITELSEITE_ZEICHEN) {
+        s.push_str("#pagebreak(weak: true)\n");
+    }
 
     // Vorderer Teil.
-    s.push_str(&blick(&e, true));
+    if let Some(titel) = &e.stimmung {
+        let _ = writeln!(s, "== {}", t(titel));
+        s.push_str(&antwort(&e, k, A4));
+        s.push_str(&kurz(&e, 10.5));
+    } else {
+        let _ = writeln!(s, "== {}", t(&e.blick.ueberschrift));
+    }
+    s.push_str(&kacheln(&e));
     s.push_str(&themen(&e, erzaehlung::THEMEN_MAX));
     s.push_str(&uneins(&e, usize::MAX));
     s.push_str(&stimmen(&e, usize::MAX));
     if let Some(w) = wolke(&e, a, A4, Farbschema::Hell, true) {
         s.push_str(&w);
     }
-    s.push_str(&quelle_fuer_quelle(&e, a, usize::MAX));
-    s.push_str(&gruppenvergleich(&e, a));
-    s.push_str(&zeitteil(p, a, &e));
-    s.push_str(&sicherheit(&e));
-    s.push_str(&erklaerung(&e));
     s.push_str(&quellen(&e, false));
 
-    // Hinterer Teil.
-    s.push_str(&weitere(p, a, &e));
+    // Einzelheiten.
+    let _ = writeln!(s, "#pagebreak(weak: true)\n== {}\n#lesehilfe[{}]", t(&e.weitere.ueberschrift), t(&e.weitere.lesehilfe));
+    s.push_str(&je_quelle(&e));
+    s.push_str(&tiefer(&quelle_fuer_quelle(&e, a, usize::MAX)));
+    s.push_str(&tiefer(&gruppenvergleich(&e, a)));
+    s.push_str(&tiefer(&zeitteil(p, a, &e)));
+    s.push_str(&sicherheit(&e));
+    s.push_str(&erklaerung(&e));
+    s.push_str(&zahlen_erklaert(&e));
+    s.push_str(&nachpruefen(p, a, &e));
     s
 }
 
 /// Die Kurzfassung als ein hohes Bild für Blog und soziale Netze (Typst, 540 pt breit, Höhe
-/// nach Inhalt, weißer Grund): Kopf, „Kurz gesagt“, Tacho und Kacheln, Gelobtes und
-/// Kritisiertes, zwei Stimmen, Wortwolke, Quelle für Quelle, Zeit, die Quellen als kurze Liste
-/// und eine Fußzeile mit Programm, Fassung und dem Hinweis auf den vollständigen Bericht (bei Vorschau mit Kennzeichnung).
+/// nach Inhalt, weißer Grund): Kopf, „Worum es geht“, Antwort mit Tacho und Kacheln, Gelobtes und
+/// Kritisiertes, zwei Stimmen, Wortwolke, die Quellen als kurze Liste und eine Fußzeile mit Programm, Fassung und dem Hinweis auf den vollständigen Bericht (bei Vorschau mit Kennzeichnung).
 pub fn kurzfassung(p: &Projekt, a: &Analyse, programm: &str) -> String {
     let programm = zusammen(programm);
     let e = erzaehlung::erzaehlen(p, a);
@@ -892,18 +1013,20 @@ pub fn kurzfassung(p: &Projekt, a: &Analyse, programm: &str) -> String {
     s.push_str("#show heading.where(level: 2): it => block(above: 2.3em, below: 0.95em, sticky: true, text(size: 13pt, weight: 700, it.body))\n");
     s.push_str("#show heading.where(level: 3): it => block(above: 1.5em, below: 0.85em, sticky: true, text(size: 10pt, weight: 600, it.body))\n");
     s.push_str("#place(top + left, dx: -30pt, dy: -34pt, rect(width: 540pt, height: 5pt, fill: akzent, stroke: none))\n");
-    s.push_str(&kopf(&e, k, KURZ));
-    s.push_str(&kurz(&e, 10.5));
-    s.push_str(&blick(&e, true));
+    s.push_str(&kopf(&e, KURZ));
+    s.push_str(&worum(&e, 10.0));
+    if let Some(titel) = &e.stimmung {
+        let _ = writeln!(s, "== {}", t(titel));
+    }
+    s.push_str(&antwort(&e, k, KURZ));
+    s.push_str(&kurz(&e, 10.0));
+    s.push_str(&kacheln(&e));
     s.push_str(&themen(&e, 3));
     s.push_str(&uneins(&e, 1));
     s.push_str(&stimmen(&e, 2));
     if let Some(w) = wolke(&e, a, KURZ, Farbschema::Hell, false) {
         s.push_str(&w);
     }
-    s.push_str(&quelle_fuer_quelle(&e, a, 8));
-    s.push_str(&gruppenvergleich(&e, a));
-    s.push_str(&zeitteil(p, a, &e));
     s.push_str(&quellen(&e, true));
     let vorschau = match e.kopf.kennzeichen.as_deref() {
         Some("Vorläufig") => "#text(fill: rgb(\"#7a5300\"), weight: \"bold\")[Vorläufig: Das Verfahren verfehlt das Ziel der App knapp.] ",
@@ -968,9 +1091,8 @@ pub fn bilder(p: &Projekt, a: &Analyse, programm: &str) -> Vec<Bild> {
     let fuss = bildfuss(p, a, programm);
     let seite = |inhalt: String| format!("{VORSPANN}{BILDSEITE}{inhalt}{fuss}");
     let mass = Mass { breite_cm: BREITE_CM, ..A4 };
-    let mut stimmung = kopf(&e, k, Mass { titel_pt: 20.0, antwort_pt: 13.0, ..A4 });
-    stimmung.push_str("#v(18pt, weak: true)\n");
-    stimmung.push_str(&blick(&e, false));
+    let klein = Mass { titel_pt: 20.0, antwort_pt: 13.0, ..A4 };
+    let stimmung = format!("{}{}#v(18pt, weak: true)\n{}", kopf(&e, klein), antwort(&e, k, klein), kacheln(&e));
     let mut aus = vec![
         Bild { datei: "teaserbild.png", quelltext: teaserbild(p, a, programm), breite_px: 1200 },
         Bild { datei: "stimmung.png", quelltext: seite(stimmung), breite_px: 1600 },
@@ -1094,15 +1216,15 @@ mod tests {
         assert!(q.contains("*Vorschau.*"));
         assert!(q.contains("#link(\"https://example.org/a?b=\\\"c\\\"\")"));
         assert!(q.contains("#highlight(fill: rgb(\"#d4f0e6\"), extent: 1pt)[hervorragend]"), "{q}");
-        assert!(q.contains(&t(&a.verfahren.name)));
         assert!(q.contains("§ 44b UrhG"));
         // Reihenfolge: vorne die Erzählung, hinten die Einzelheiten.
         let stelle = |s: &str| q.find(s).unwrap_or_else(|| panic!("{s} fehlt"));
-        assert!(stelle("Auf einen Blick") < stelle("Stimmen aus den Texten"));
-        assert!(stelle("Stimmen aus den Texten") < stelle("Kurz erklärt"));
-        assert!(stelle("Kurz erklärt") < stelle("== Quellen"));
-        assert!(stelle("== Quellen") < stelle("== Weitere Informationen"));
-        assert!(stelle("== Weitere Informationen") < stelle("=== Methode"));
+        assert!(stelle("== Auf einen Blick") < stelle("== Stimmen aus den Texten"));
+        assert!(stelle("== Stimmen aus den Texten") < stelle("== Quellen"));
+        assert!(stelle("== Quellen") < stelle("== Einzelheiten"));
+        for x in ["Kurz erklärt", "Wie sicher ist das", "=== Was die Zahlen bedeuten", "=== Genaue Anteile", "=== Methode"] {
+            assert!(stelle("== Einzelheiten") < stelle(x), "{x}");
+        }
     }
 
     #[test]
@@ -1118,6 +1240,6 @@ mod tests {
         assert!(k.contains("width: 540pt, height: auto") && k.contains("fill: white"));
         assert!(k.contains("Vorschau: Das Verfahren ist nicht belastbar."));
         assert!(k.contains("vollständigen Bericht mit Methode") && k.contains(&t("Sentimental\u{a0}0.9.0")));
-        assert!(!k.contains("Weitere Informationen"), "die Kurzfassung ist nur der vordere Teil");
+        assert!(!k.contains("Einzelheiten") && !k.contains("Wie sicher ist das"), "die Kurzfassung ist nur der vordere Teil");
     }
 }

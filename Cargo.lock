@@ -4750,14 +4750,14 @@ dependencies = [
 
 [[package]]
 name = "sentiment-datum"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "chrono",
 ]
 
 [[package]]
 name = "sentiment-einlesen"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "calamine",
  "chrono",
@@ -4779,7 +4779,7 @@ dependencies = [
 
 [[package]]
 name = "sentiment-erkennung"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "hayro",
  "image",
@@ -4794,7 +4794,7 @@ dependencies = [
 
 [[package]]
 name = "sentiment-kern"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "chrono",
  "hex",
@@ -4809,7 +4809,7 @@ dependencies = [
 
 [[package]]
 name = "sentiment-pdf"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "chrono",
  "image",
@@ -4823,7 +4823,7 @@ dependencies = [
 
 [[package]]
 name = "sentiment-sprachmodell"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "llama-cpp-2",
  "num_cpus",
@@ -4833,7 +4833,7 @@ dependencies = [
 
 [[package]]
 name = "sentimental"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "chrono",
  "hex",

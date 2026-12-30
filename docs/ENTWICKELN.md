@@ -88,6 +88,16 @@ Ein Sprachmodell an eigenen Sätzen ausprobieren (eine Zeile je Abschnitt):
 cargo run --release -p sentiment-kern --example sprachmodell_messen -- target/release/sentiment-sprachmodell <modell.gguf> <abschnitte.txt>
 ```
 
+Die Zusammenfassung der Quellen („Worum es geht“) mit echten Modellen schreiben lassen. Das Werkzeug
+zeigt jede Frage und jede Antwort und übernimmt beim nächsten Mal alle Antworten, deren Frage gleich
+geblieben ist (`-` statt des zweiten Modells: eines schreibt und prüft):
+
+```bash
+cargo run --release -p sentiment-kern --example zusammenfassung_proben -- target/release/sentiment-sprachmodell <gemma.gguf> <qwen.gguf> <antworten.jsonl> <projekt.json> --html bericht.html
+```
+
+Ein Projekt dafür schreibt `beispielprojekt` (oben) in die Standardausgabe.
+
 ## Messung wiederholen
 
 Nötig nach jeder Änderung an Modellen, Anleitung, Grammatik oder Verfahren (Messplan in

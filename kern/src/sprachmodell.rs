@@ -82,6 +82,11 @@ pub struct Anfrage {
     /// (`docs/MESSPLAN-SORGFALT.md`). Ohne: Antwort sofort, wie bisher.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub denken: Option<u32>,
+    /// Zusammenfassung: das Modell schreibt ganze Sätze. Dann beginnt die Antwort genau so, wie
+    /// der Hersteller sie ohne Nachdenken vorgibt (mit leeren Gedanken), und Endlosschleifen
+    /// werden abgebrochen. Das gemessene Verfahren kommt ohne beides aus und bleibt, wie es ist.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub schreiben: bool,
 }
 
 /// Ein Abschnitt in einer [`Anfrage`]; `text` ist die Nachricht an das Modell.
@@ -128,6 +133,7 @@ pub fn anfrage<'a>(abschnitte: impl IntoIterator<Item = (u64, &'a str)>) -> Anfr
         max_token: MAX_TOKEN,
         abschnitte: abschnitte.into_iter().map(|(id, t)| Eingabe { id, text: format!("Abschnitt: {}", t.trim()) }).collect(),
         denken: None,
+        schreiben: false,
     }
 }
 
@@ -247,7 +253,7 @@ fn gegenstand_saeubern(g: &str, abschnitt: &str) -> Option<String> {
 /// Wörtern, zuletzt bei Belegen ab zehn Zeichen mit einem abweichenden Zeichen je volle zehn
 /// (Abschreibfehler des Modells wie „hervorrangend“ für „hervorragend“). Der Beleg ist dann immer
 /// die Stelle aus dem Abschnitt. Die Lage ändert nie die Klasse, nur, was markiert wird.
-fn finden(abschnitt: &str, beleg: &str, belegt: &[(usize, usize)]) -> Option<(usize, usize)> {
+pub(crate) fn finden(abschnitt: &str, beleg: &str, belegt: &[(usize, usize)]) -> Option<(usize, usize)> {
     if beleg.is_empty() {
         return None;
     }

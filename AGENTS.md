@@ -113,14 +113,23 @@ Diese Regeln gelten für alle, die hier mitarbeiten, auch für KI-Agenten.
   Hervorhebungen (etwa gewählte Spalten) bleiben neutral (`--markiert`). Bedienelemente folgen
   dem Gestaltungssystem statt der Systemoptik: eigene Auswahllisten, Fokusrahmen nur bei
   Bedienung per Tastatur, keine einzelnen Wörter in der letzten Zeile (`text-wrap`).
-- Vorne das Verständliche, hinten die Einzelheiten: Berichte beginnen mit Frage,
-  Antwort in einfacher Sprache und Grafiken; Methode, Güte und Fachbegriffe stehen in
-  „Weitere Informationen“. Weggelassen wird dabei nichts, und auch die einfache Fassung nennt
-  jede Zahl mit ihrer Unsicherheit.
+- Vorne das Verständliche, hinten die Einzelheiten: Berichte beginnen mit „Worum es geht“ (was in
+  den Quellen steht), dann folgen Antwort, Themen, Stimmen und Grafiken. Vergleiche, Methode, Güte
+  und Fachbegriffe stehen unter „Einzelheiten“ in Boxen, die beim Öffnen des Berichts zu sind.
+  Weggelassen wird dabei nichts, und auch die einfache Fassung nennt jede Zahl mit ihrer
+  Unsicherheit.
+- Berichte nennen keine Modelle, Programme oder Prüfsummen von Modellen
+  (`kein_bericht_nennt_ein_modell`). Womit gerechnet wurde, zeigt die App über dem Bericht.
 - Der Bericht ist in App und Export derselbe (`kern::bericht::html_fuer_app`); die Oberfläche baut
   keine zweite Fassung davon. Den Wortlaut liefert allein `kern::erzaehlung`, nach festen Regeln und
   ohne Sprachmodell, immer mit Vorbehalt („scheint“, „Lesart, kein Beweis“). Berichte sprechen
   niemanden an (kein „du“), denn Dritte lesen sie.
+- Die einzige Ausnahme ist „Worum es geht“: Diesen Teil schreibt das Sprachmodell
+  (`kern::zusammenfassung`). Dort steht nur, was belegt ist: Jeder Satz nennt seine Quellen, Zahlen
+  und Zitate werden nach festen Regeln verglichen, der Inhalt vom jeweils anderen Modell. Was nicht
+  belegt ist, fällt weg. Der Bericht sagt, dass eine KI den Teil geschrieben hat. Ändern sich die
+  Anleitungen, steigt `FASSUNG`, und die Beispiele in `docs/beispiele/` werden mit
+  `zusammenfassung_proben` neu gelesen.
 - Anzeige: „Textstelle“, „Lob“, „Kritik“, „neutral“, „gemischt“, „nicht einordenbar“, „Thema“
   (`Klasse::anzeige`). `Klasse::name` steht in der gemessenen Anleitung und in Messdateien und wird
   nicht für die Anzeige geändert.

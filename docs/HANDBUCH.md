@@ -14,7 +14,7 @@ Sentimental zeigt dir, wie Texte über etwas urteilen: was sie loben, was sie kr
 1. **Sorgfaltsmodus laden.** Beim ersten Start schlägt die App den Sorgfaltsmodus vor: zwei Sprachmodelle verschiedener Hersteller, Gemma 4 von Google und Qwen3.6 von Alibaba, die sich gegenseitig prüfen (zusammen etwa 35 GB). Ein Klick lädt, prüft und aktiviert beide; während sie laden, kannst du schon weiterarbeiten. „Anhalten“ unterbricht den Download, „Fortsetzen“ macht dort weiter.
 2. **Analyse anlegen.** Klicke links auf „Neue Analyse“. Gib ihr einen Namen und, wenn du magst, eine Frage, etwa „Wie kommt die neue Stadtbibliothek an?“. Die Frage steht später als Überschrift über dem Bericht. Gespeichert wird mit „Anlegen“ oder mit der ersten Quelle; „Abbrechen“ verwirft alles.
 3. **Quellen hinzufügen.** Füge Text ein, wähle Dateien, zieh sie ins Fenster oder hol eine Webseite über ihre Adresse. Sag der App bei jeder Quelle, von wann sie stammt, falls sie es nicht selbst erkennt; ein Jahr genügt.
-4. **Analysieren.** Klicke auf „Analysieren“. Die App lässt sich Zeit: etwa zwei Minuten je Textstelle (meist ein Satz) auf einem üblichen Rechner. Die Analyse läuft im Hintergrund, du kannst andere Analysen öffnen und weiterarbeiten. Oben siehst du den Schritt und die geschätzte Restzeit. „Anhalten“ sichert alles bisher Gerechnete; „Fortsetzen“ macht dort weiter, auch nach einem Neustart.
+4. **Analysieren.** Klicke auf „Analysieren“. Die App lässt sich Zeit: etwa zwei Minuten je Textstelle (meist ein Satz) auf einem üblichen Rechner. Die Analyse läuft im Hintergrund, du kannst andere Analysen öffnen und weiterarbeiten. Zuerst entsteht die Zusammenfassung deiner Quellen; du kannst sie schon lesen, während die Auswertung noch rechnet. Oben siehst du den Schritt und die geschätzte Restzeit. „Anhalten“ sichert alles bisher Gerechnete; „Fortsetzen“ macht dort weiter, auch nach einem Neustart.
 5. **Bericht lesen und speichern.** Der Bericht öffnet sich von selbst. „Bericht speichern“ legt ihn als PDF, HTML oder Bild ab, auf Wunsch auch als Text, Tabelle oder Einzelbilder.
 
 ## Die Seitenleiste
@@ -108,22 +108,24 @@ Dein **Tagesziel** sind fünf Karten. Spielst du an mehreren Tagen hintereinande
 
 ## Berichte
 
-Jeder Bericht erzählt erst die Geschichte und hebt die Einzelheiten für später auf. Vorne steht, was jemand ohne Vorwissen braucht:
+Jeder Bericht erzählt erst, was in den Quellen steht, und zeigt dann, wie darüber geschrieben wird. Wer ihn liest, muss weder das Thema noch die Quellen kennen:
 
+- **Worum es geht:** eine kurze, gegliederte Zusammenfassung der Quellen mit Schlagzeile und den wichtigsten Angaben auf einen Blick. Die kleinen Zahlen hinter den Absätzen nennen die Quellen; ein Klick führt zu ihrer Karte.
 - **Die Antwort** auf deine Frage in einem Satz, dazu der Stimmungstacho. Der Zeiger zeigt, ob Lob oder Kritik überwiegt, der Bogen darüber, wie stark dieser Wert schwanken kann. Das Gesicht lacht nur, wenn deutlich mehr gelobt wird, und schaut nur traurig, wenn deutlich mehr kritisiert wird.
 - **Kurz gesagt:** das Ergebnis als kurzer Text zum Lesen
 - **Auf einen Blick:** wie viele Textstellen loben, neutral sind oder kritisieren, als „etwa 5 von 10“ mit Spanne
 - **Was gut ankommt und was kritisiert wird:** die häufigsten Themen, jeweils mit einem wörtlichen Beispiel
 - **Wo die Texte uneins sind:** Themen, die gelobt und kritisiert werden
 - **Stimmen aus den Texten** und die **Wortwolke**
-- **Quelle für Quelle:** jede Quelle als Streifen vom Anfang bis zum Ende, mit der freundlichsten und der kritischsten
-- **Aus welcher Zeit die Quellen stammen:** Zeitraum, Verlauf und der Vergleich vor und nach dem Stichtag
-- **Wie sicher ist das?** und **Kurz erklärt:** was der Bericht sagen kann und was nicht
 - **Quellen:** jede Quelle als Karte
 
-Hinten folgen unter **Weitere Informationen** die genauen Anteile mit 95-%-Intervall, Methode, Modell, gemessene Güte, Tabellen, Begriffe sowie alle Quellen mit Abrufzeit und Prüfsumme. So lässt sich jede Zahl nachprüfen.
+Zum Schluss folgen die **Einzelheiten** in Boxen, die du bei Bedarf aufklappst: jede Quelle als Streifen vom Anfang bis zum Ende, der Verlauf über die Zeit, wie sicher das Ergebnis ist, was eine Sentimentanalyse ist, die genauen Anteile mit 95-%-Intervall, Methode und gemessene Güte, Fachbegriffe und Prüfsummen. So lässt sich jede Zahl nachprüfen. Im PDF stehen sie ausgeklappt auf den hinteren Seiten.
 
-**Eine Lesart, kein Beweis:** Der Bericht sagt, was in deinen Quellen steht, nicht, was wahr ist oder was alle denken. Deshalb heißt es dort „Auf Grundlage der analysierten Quellen scheint es so zu sein …“. Der Text entsteht nach festen Regeln aus den gezählten Ergebnissen, kein Sprachmodell dichtet etwas dazu. Einen Unterschied nennt er nur dann deutlich, wenn der Zufall ihn kaum erklären kann.
+**So entsteht „Worum es geht“:** Diesen Teil schreibt eine KI auf deinem Rechner. Zu jedem Satz nennt sie die Stellen in deinen Quellen, auf denen er beruht. Danach vergleicht ein zweites Modell jeden Satz mit diesen Stellen; Zahlen und Zitate prüft die App nach festen Regeln. Was nicht belegt ist, fällt weg. Ob deine Quellen recht haben, prüft die App nicht. Fehlt einem älteren Bericht dieser Teil, klicke über dem Bericht auf „Zusammenfassung schreiben“; die Analyse selbst bleibt, wie sie ist. Bei sehr kurzen Quellen entfällt er.
+
+**Eine Lesart, kein Beweis:** Der Bericht sagt, was in deinen Quellen steht, nicht, was wahr ist oder was alle denken. Deshalb heißt es dort „Auf Grundlage der analysierten Quellen scheint es so zu sein …“. Alles, was der Bericht zu Lob und Kritik sagt, entsteht nach festen Regeln aus den gezählten Ergebnissen. Einen Unterschied nennt er nur dann deutlich, wenn der Zufall ihn kaum erklären kann.
+
+**Womit gerechnet wurde,** steht nicht im Bericht, sondern in der App in der Zeile darüber.
 
 Unter **Bericht speichern** wählst du:
 

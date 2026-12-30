@@ -195,6 +195,10 @@ pub struct Projekt {
     /// etwa ein Spieltag, eine Eröffnung oder eine Wahl.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stichtag: Option<Stichtag>,
+    /// „Worum es geht“: was in den Quellen steht. Gilt nur, solange die Quellen dieselben sind
+    /// ([`Projekt::zusammenfassung_zu`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zusammenfassung: Option<crate::zusammenfassung::Zusammenfassung>,
 }
 
 /// Ein Stichtag: ein Ereignis mit Namen und Datum (`JJJJ-MM-TT`, `JJJJ-MM` oder `JJJJ`).
@@ -566,6 +570,7 @@ impl Projekt {
             analyse: None,
             pruefungen: Vec::new(),
             stichtag: None,
+            zusammenfassung: None,
         })
     }
 
@@ -739,8 +744,12 @@ impl Projekt {
 
     /// Passt die Analyse noch zu den Quellen (gleiche Quellen, gleiche Prüfsummen)?
     pub fn analyse_aktuell(&self, a: &Analyse) -> bool {
-        let jetzt: Vec<(String, String)> = self.quellen.iter().map(|q| (q.id.clone(), q.sha256.clone())).collect();
-        jetzt == a.pruefsummen
+        self.pruefsummen() == a.pruefsummen
+    }
+
+    /// Kennung und Prüfsumme jeder Quelle, wie sie jetzt sind.
+    pub fn pruefsummen(&self) -> Vec<(String, String)> {
+        self.quellen.iter().map(|q| (q.id.clone(), q.sha256.clone())).collect()
     }
 }
 

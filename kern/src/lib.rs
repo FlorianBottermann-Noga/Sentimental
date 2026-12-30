@@ -35,6 +35,7 @@ pub mod verfahren;
 pub mod wortwolke;
 pub mod zeit;
 pub mod zeitbild;
+pub mod zusammenfassung;
 
 pub use modell::{Abschnitt, Analyse, Klasse, Projekt, Quelle, QuellenArt};
 pub use verfahren::{Abbruch, Bewertung, DemoWortliste, Verfahren};
@@ -69,6 +70,36 @@ pub fn analysieren(projekt: &Projekt, verfahren: &dyn Verfahren) -> Analyse {
     analysieren_mit(projekt, verfahren, None, &mut |_, _| true).expect("Verfahren scheitert nicht als Ganzes")
 }
 
+/// Alle Abschnitte eines Projekts mit ihrer Lage: (Quelle, Nummer, Beginn im Quelltext, Text).
+fn teile(projekt: &Projekt) -> Vec<(&Quelle, usize, usize, &str)> {
+    let mut teile = Vec::new();
+    for quelle in &projekt.quellen {
+        let (mut beginn, mut nr) = (0, 0);
+        // Tabellen Zeile für Zeile zerlegen, damit kein Abschnitt über eine Zeile hinausreicht.
+        for stueck in stuecke(quelle) {
+            for teil in abschnitte::zerlegen(stueck) {
+                nr += 1;
+                teile.push((quelle, nr, beginn, teil));
+                beginn += teil.len();
+            }
+        }
+    }
+    teile
+}
+
+/// Die Texte, die noch zu bewerten sind, jeder nur einmal.
+fn noch_offen<'a>(teile: &[(&Quelle, usize, usize, &'a str)], bekannt: impl Fn(&str) -> bool) -> Vec<&'a str> {
+    let mut gesehen: HashSet<&str> = HashSet::new();
+    teile.iter().map(|t| t.3).filter(|t| !bekannt(t.trim_end()) && gesehen.insert(t.trim_end())).collect()
+}
+
+/// Wie viele Texte [`analysieren_mit`] noch bewerten muss, wenn das Verfahren `kennung` rechnet
+/// und die Analyse des Projekts als `vorher` dient (für die Anzeige, wie lange es dauert).
+pub fn zu_bewerten(projekt: &Projekt, kennung: &str) -> usize {
+    let bekannt: HashSet<&str> = projekt.analyse.iter().filter(|a| a.verfahren.kennung == kennung).flat_map(|a| &a.abschnitte).map(|a| a.text.trim_end()).collect();
+    noch_offen(&teile(projekt), |t| bekannt.contains(t)).len()
+}
+
 /// Analysiert alle Quellen eines Projekts mit einem Verfahren.
 ///
 /// - Gleiche Abschnittstexte werden einmal bewertet (Leerraum am Ende zählt nicht mit; er gehört
@@ -84,19 +115,7 @@ pub fn analysieren_mit(
     fortschritt: &mut dyn FnMut(usize, usize) -> bool,
 ) -> Result<Analyse, verfahren::Abbruch> {
     let info = verfahren.info();
-    // Alle Abschnitte mit ihrer Lage: (Quelle, Nummer, Beginn im Quelltext, Text).
-    let mut teile: Vec<(&Quelle, usize, usize, &str)> = Vec::new();
-    for quelle in &projekt.quellen {
-        let (mut beginn, mut nr) = (0, 0);
-        // Tabellen Zeile für Zeile zerlegen, damit kein Abschnitt über eine Zeile hinausreicht.
-        for stueck in stuecke(quelle) {
-            for teil in abschnitte::zerlegen(stueck) {
-                nr += 1;
-                teile.push((quelle, nr, beginn, teil));
-                beginn += teil.len();
-            }
-        }
-    }
+    let teile = teile(projekt);
     let mut bekannt: HashMap<&str, Bewertung> = HashMap::new();
     if let Some(v) = vorher.filter(|v| v.verfahren.kennung == info.kennung) {
         for a in &v.abschnitte {
@@ -106,14 +125,7 @@ pub fn analysieren_mit(
             bekannt.insert(a.text.trim_end(), Bewertung { klasse: u.klasse, belege: u.belege, hinweise: u.hinweise });
         }
     }
-    let mut neu: Vec<&str> = Vec::new();
-    let mut gesehen: HashSet<&str> = HashSet::new();
-    for (_, _, _, t) in &teile {
-        let schluessel = t.trim_end();
-        if !bekannt.contains_key(schluessel) && gesehen.insert(schluessel) {
-            neu.push(t);
-        }
-    }
+    let neu = noch_offen(&teile, |t| bekannt.contains_key(t));
     let gesamt = neu.len();
     if !fortschritt(0, gesamt) {
         return Err(verfahren::Abbruch::Abgebrochen);

@@ -43,6 +43,8 @@ export const api = {
   eingangVerwerfen: (id: string, pfad: string) => invoke<void>("eingang_verwerfen", { id, pfad }),
   quelleEntfernen: (id: string, quelleId: string) => invoke<Projekt>("quelle_entfernen", { id, quelleId }),
   analysieren: (id: string) => invoke<Projekt>("analysieren", { id }),
+  /** Schreibt nur die Zusammenfassung der Quellen (für Berichte, denen sie fehlt). */
+  zusammenfassen: (id: string) => invoke<Projekt>("zusammenfassen", { id }),
   analyseAbbrechen: () => invoke<void>("analyse_abbrechen"),
   analyseLage: () => invoke<AnalyseLage>("analyse_lage"),
   sprachmodellStand: () => invoke<ModellStand>("sprachmodell_stand"),

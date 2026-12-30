@@ -1,6 +1,6 @@
 # Konzept Sentimental
 
-Stand: 29.12.2026, Fassung 0.14.1
+Stand: 30.12.2026, Fassung 0.15.0
 
 ## 1. Vision
 
@@ -107,7 +107,7 @@ genau ein Verfahren.
   [REFERENZMESSUNG.md](REFERENZMESSUNG.md).
 - **Zeit statt Hardware:** im Mittel etwa 2 Minuten je Abschnitt auf 4 Kernen ohne Grafikkarte.
   Die Analyse läuft im Hintergrund mit niedriger Priorität (`nice`, unter Windows
-  BELOW_NORMAL), zeigt Schritt (1 bis 4), Balken und geschätzte Restzeit und lässt andere
+  BELOW_NORMAL), zeigt Schritt (1 bis 5), Balken und geschätzte Restzeit und lässt andere
   Analysen bedienbar; es rechnet immer nur eine. Beim Nachdenken kommen mehrere Antworten erst
   nach vielen Minuten zugleich; dazwischen zählt die Oberfläche die Restzeit weiter, höchstens
   um die geschätzte Dauer des Schritts. Jede Antwort landet sofort im Zwischenspeicher
@@ -270,11 +270,35 @@ Das Training einer Analyse hat keinen eigenen Reiter; es öffnet sich aus dem Be
 entscheiden“) und aus dem Menü. Bis 0.13 gab es sieben Reiter; Übersicht und Verlauf zeigten
 dasselbe wie der Bericht, nur anders formuliert.
 
-Berichte für Leser ohne Vorwissen: vorne die Geschichte (Antwort, Kurz gesagt, Auf einen Blick, Was
-gut ankommt, Was kritisiert wird, Wo die Texte uneins sind, Stimmen, Wortwolke, Quelle für Quelle,
-Zeit, Wie sicher ist das?, Kurz erklärt, Quellen als Karten), hinten „Weitere Informationen“ (genaue
-Anteile, Methode, gemessene Güte, Referenzmessungen, Tabellen, Begriffe, Quellen mit Prüfsumme).
-Der erzählende Text entsteht nach festen Regeln aus den gezählten Ergebnissen, ohne Sprachmodell:
+Berichte für Leser ohne Vorwissen: zuerst „Worum es geht“ (was in den Quellen steht), dann wie
+darüber geschrieben wird (Antwort mit Tacho, kurzer Text, Kacheln, Was gut ankommt, Was kritisiert
+wird, Wo die Texte uneins sind, Stimmen, Wortwolke), die Quellen als Karten und zuletzt
+„Einzelheiten“ in Boxen zum Aufklappen (Quelle für Quelle, Zeit, Wie sicher ist das?, Kurz erklärt,
+genaue Zahlen, Methode und gemessene Güte, Fachbegriffe, Prüfsummen). Kein Bericht nennt Modelle
+oder Programme; das ist eine Angabe zum System und steht in der App.
+
+**„Worum es geht“** (seit 0.15, `kern::zusammenfassung`) schreibt als einziger Teil das
+Sprachmodell. Damit nichts Erfundenes hineinkommt, arbeitet es in Schritten:
+
+1. **Lesen:** Die Sätze der Quellen werden durchgezählt, die älteste Quelle zuerst, Quellen ohne
+   Datum zuletzt, damit die Geschichte vorn beginnt. Bis 12.000 Zeichen zusammen schreibt das
+   Modell direkt nach ihrem Wortlaut. Längere Quellen liest es in Stücken von höchstens 6000 Zeichen
+   (höchstens 40 Stücke, gleichmäßig verteilt; der Bericht sagt es dann) und notiert Aussagen, jede
+   mit den Nummern ihrer Sätze. Fehlt die Nummer oder eine Zahl der Aussage in der Quelle, fällt sie
+   weg. Belege sind Satznummern und keine abgeschriebenen Zitate, weil Modelle beim Abschreiben Fehler
+   machen.
+2. **Schreiben:** Daraus entstehen Schlagzeile, Einstieg, Eckdaten und zwei bis vier Kapitel. Jeder
+   Satz nennt die Stellen, auf denen er beruht.
+3. **Prüfen:** Zahlen und Zitate vergleicht die App nach festen Regeln mit den Textstellen, den
+   Inhalt im Sorgfaltsmodus das zweite Modell. Ein nicht belegter Satz bekommt eine neue Fassung,
+   die wieder geprüft wird; bleibt sie unbelegt, entfällt er.
+
+Der Teil ist der erste Schritt jeder Analyse und erscheint in der App, während die Auswertung noch
+rechnet. Er gilt nur für genau die gelesenen Quellen (Prüfsummen). Scheitert er, läuft die
+Auswertung weiter; er lässt sich später nachholen. Wie oft die Prüfung einen falschen Satz
+übersieht, ist nicht gemessen; deshalb steht unter dem Text, dass ihn eine KI geschrieben hat.
+
+Alle anderen Sätze entstehen nach festen Regeln aus den gezählten Ergebnissen, ohne Sprachmodell:
 gleiche Daten, gleicher Text, keine erfundenen Aussagen. Den Wortlaut des vorderen Teils berechnet
 `kern::erzaehlung` einmal für alle Formate. **HTML** als eine einzige Datei ohne Skripte und ohne
 externe Adressen, mit eingebetteter Open Sans, hell und dunkel, auch auf dem Handy lesbar;
@@ -394,6 +418,7 @@ KI-Verordnung heraus und steht in jedem Bericht.
 | 0.13.1 | Der Stimmungs-Check heißt „Training · Modell verbessern“ und steht unten in der Seitenleiste rechts neben dem Zahnrad (fertig) |
 | 0.14 | Bericht als lesbarer Text mit Vorbehalt, Zeitraum der Quellen und Stichtag, vier Reiter (fertig) |
 | 0.14.1 | Erste öffentliche Fassung: Quelltext einsehbar, Installation per Befehl unter Windows und Linux, Lizenz deutlicher erklärt, Anfragen zur kommerziellen Nutzung über ein Formular |
+| 0.15.0 | Berichte beginnen mit „Worum es geht“: Zusammenfassung der Quellen, Satz für Satz an ihnen geprüft; Einzelheiten in Boxen zum Aufklappen; keine Modellnamen mehr in Berichten (fertig) |
 
 ## 11. Offene Punkte
 

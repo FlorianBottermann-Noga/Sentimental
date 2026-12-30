@@ -12,7 +12,7 @@ body:
     attributes:
       label: Fassung und Betriebssystem
       description: Die Fassung steht in der App unter „Einstellungen“, „Über die App“
-      placeholder: 0.14.1, Windows 11
+      placeholder: 0.15.0, Windows 11
     validations:
       required: true
   - type: textarea

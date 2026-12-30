@@ -242,6 +242,8 @@ export interface Projekt {
   analyse: Analyse | null;
   /** Ein Ereignis, das die Zeit in davor und danach teilt. */
   stichtag?: { name: string; datum: string } | null;
+  /** „Worum es geht“; den Text setzt der Kern in den Bericht. */
+  zusammenfassung?: { ueberschrift: string } | null;
 }
 
 // Prüfung von Hand (`kern/src/pruefung.rs`).
@@ -407,7 +409,7 @@ export interface AnalyseFortschritt {
   gesamt: number;
 }
 
-/** Stand der Schritte im Sorgfaltsmodus. */
+/** Stand der Schritte eines Laufs (Zusammenfassung, Auswertung, deine Beispiele). */
 export interface AnalyseSchritt {
   id: string;
   nummer: number;
@@ -415,6 +417,8 @@ export interface AnalyseSchritt {
   text: string;
   /** Das Modell wird gerade geladen. */
   laedt: boolean;
+  /** Mehrere Stellen werden zugleich durchdacht: Die Antworten kommen gesammelt. */
+  denkt: boolean;
   fertig: number;
   gesamt: number;
   /** Geschätzter Anteil der ganzen Analyse (0 bis 1). */
@@ -467,8 +471,13 @@ export interface Legendeneintrag {
 }
 
 export interface Grafiken {
-  /** Der ganze Bericht als HTML zum Einbetten, wortgleich mit dem Export (fehlt ohne Analyse). */
+  /**
+   * Der ganze Bericht als HTML zum Einbetten, wortgleich mit dem Export. Vor der ersten Analyse nur
+   * „Worum es geht“, sobald es geschrieben ist.
+   */
   bericht: string | null;
+  /** Dem Bericht fehlt die Zusammenfassung der Quellen, und sie ließe sich nachholen. */
+  worumFehlt: boolean;
   /** Wortwolke als SVG (fehlt, wenn kein Wort oft genug vorkommt). */
   wolke: string | null;
   woerter: Wortzaehlung | null;
