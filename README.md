@@ -132,6 +132,16 @@ Dieser Hinweis ist noch keine Erlaubnis; sie gilt erst mit einer ausdrücklichen
 and asked for consent: mail@bottermann-noga.com ([contact details](#kontakt)).
 This note is not a permission.*
 
+## Privates Projekt
+
+Sentimental ist ein rein privates Projekt von Florian Bottermann-Noga. Es ist außerhalb seiner
+Arbeitszeit und ausschließlich mit privaten Ressourcen entstanden und hat nichts mit seiner
+beruflichen Tätigkeit in der öffentlichen Verwaltung zu tun.
+
+*Sentimental is a purely private project by Florian Bottermann-Noga. It was created outside his
+working hours, using private resources only, and has nothing to do with his professional work in
+public administration.*
+
 ## Haftungsausschluss
 
 Florian Bottermann-Noga hat Sentimental nach bestem Wissen und Gewissen entwickelt, getestet und
