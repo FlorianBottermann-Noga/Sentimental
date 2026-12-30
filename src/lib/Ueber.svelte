@@ -4,7 +4,7 @@
   import { hinweis } from "./tippzustand.svelte";
   // Über die App: Fassung, Lizenz, Modelle und die Lizenzen aller eingebauten Bausteine anderer Urheber.
   import { onMount } from "svelte";
-  import lizenztext from "../../LICENSE.md?raw";
+  import lizenztext from "../../LICENSE?raw";
   import { api, fehlertext } from "./api";
   import type { AbschriftStand, Baustein, Drittanbieter, ModellStand } from "./typen";
 
@@ -59,7 +59,7 @@
   <header>
     <div>
       <h2 id="ueber-titel">{programm}</h2>
-      <p class="leise-text klein">© 2026 Florian Bottermann-Noga · frei für nichtkommerzielle Nutzung</p>
+      <p class="leise-text klein">© 2026 Florian Bottermann-Noga · Open Source (GPL 3)</p>
     </div>
     <button class="symbol" onclick={schliessen} aria-label="Schließen" use:hinweis={"Schließen (Esc)"}><Symbol name="schliessen" /></button>
   </header>
@@ -69,16 +69,27 @@
 
     <h3>Lizenz</h3>
     <p>
-      Frei für nichtkommerzielle Nutzung: privat, in Schulen, Hochschulen und Forschung, in gemeinnützigen Organisationen und Behörden. Für kommerzielle
-      Nutzung frag vorher per E-Mail an <span class="adresse">mail@bottermann-noga.com</span>.
+      Sentimental ist Open Source und steht unter der GNU General Public License, Version 3. Du darfst es kostenlos nutzen, ansehen, ändern und weitergeben, auch
+      beruflich. Wer es weitergibt, gibt den Quelltext unter derselben Lizenz mit.
     </p>
     <p>
-      Der Quelltext liegt unter <span class="adresse">github.com/FlorianBottermann-Noga/Sentimental</span>. Er ist einsehbar, damit sich nachprüfen lässt, was die App tut, aber nicht „Open Source“: Auch für ihn gilt diese Lizenz.
+      Der Quelltext liegt unter <span class="adresse">github.com/FlorianBottermann-Noga/Sentimental</span>. Dort lässt sich nachprüfen, was die App tut.
     </p>
     <details>
-      <summary><span class="name">PolyForm Noncommercial License 1.0.0</span> <span class="lizenz">Lizenztext, englisch</span></summary>
+      <summary><span class="name">GNU General Public License, Version 3</span> <span class="lizenz">Lizenztext, englisch</span></summary>
       <pre>{lizenztext}</pre>
     </details>
+
+    <h3>Haftungsausschluss</h3>
+    <p>
+      Die App ist nach bestem Wissen und Gewissen entwickelt, getestet und optimiert, auch mit Hilfe von künstlicher Intelligenz. Trotzdem kann der Code Fehler
+      enthalten. Du nutzt sie auf eigenes Risiko. Auswertungen sind Einschätzungen und können falsch sein.
+    </p>
+    <p>
+      Die App ist kostenlos und kommt ohne Gewähr. Die Haftung ist ausgeschlossen, soweit das Gesetz das zulässt, nicht aber bei Vorsatz und grober
+      Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit, für arglistig verschwiegene Mängel sowie nach dem Produkthaftungsgesetz und anderen
+      zwingenden Vorschriften.
+    </p>
 
     <h3>Modelle</h3>
     <p class="leise-text klein">Die Modelle gehören nicht zur App. Sie werden bei Bedarf von huggingface.co geladen, vom Hersteller selbst oder in der Fassung der Entwickler von llama.cpp und whisper.cpp, mit denen die App rechnet. Sie stehen unter den Lizenzen ihrer Urheber. Für eigene Modelldateien gilt die Lizenz, unter der du sie bekommen hast.</p>

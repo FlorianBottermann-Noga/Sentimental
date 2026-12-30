@@ -362,8 +362,8 @@ KI-Verordnung heraus und steht in jedem Bericht.
 
 ## 9. Lizenz und Weitergabe
 
-- Nur Bausteine mit Lizenzen, die jede Nutzung erlauben, auch eine kommerzielle, und ohne
-  Copyleft (GPL verträgt sich nicht mit der nichtkommerziellen Lizenz der App); geprüft in jeder
+- Nur Bausteine mit Lizenzen, die jede Nutzung erlauben, auch eine kommerzielle, und sich mit der
+  GPL 3 der App vertragen; geprüft in jeder
   CI-Prüfung.
 - MPL-2.0 (einige Bausteine von Tauri) ist erlaubt, weil sie nur je Datei gilt; diese Bausteine
   werden nicht verändert.
@@ -391,11 +391,9 @@ KI-Verordnung heraus und steht in jedem Bericht.
   veröffentlicht erst dann ([ENTWICKELN.md](ENTWICKELN.md)).
 - **Updates:** denselben Befehl noch einmal ausführen. Die App sucht nicht selbst nach Updates und
   meldet nichts nach Hause.
-- **Lizenz:** frei für nichtkommerzielle Nutzung, auch in Schulen, Hochschulen, gemeinnützigen
-  Organisationen und Behörden, unter der PolyForm Noncommercial License 1.0.0
-  ([LICENSE.md](../LICENSE.md), deutsch erklärt in [LIZENZ.md](../LIZENZ.md)). Kommerzielle Nutzung nur
-  mit vorheriger Erlaubnis. Kein Verkauf: keine Testfassung, keine Lizenzprüfung, kein Konto. Der
-  Quelltext ist einsehbar, aber nicht „Open Source“. Einzelheiten: [LIZENZMODELL.md](LIZENZMODELL.md).
+- **Lizenz:** Open Source unter der GNU General Public License, Version 3
+  ([LICENSE](../LICENSE), deutsch erklärt in [LIZENZ.md](../LIZENZ.md)). Kein Verkauf: keine Testfassung,
+  keine Lizenzprüfung, kein Konto. Einzelheiten: [LIZENZMODELL.md](LIZENZMODELL.md).
 
 ## 10. Bisherige Fassungen
 

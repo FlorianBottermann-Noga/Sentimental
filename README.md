@@ -113,36 +113,76 @@ Deine Analysen und die Modelle bleiben dabei auf dem Rechner. Wo sie liegen, ste
 
 ## Lizenz
 
-© 2026 Florian Bottermann-Noga. Sentimental ist frei für **nichtkommerzielle** Nutzung.
+© 2026 Florian Bottermann-Noga. **Sentimental ist Open Source** und steht unter der [GNU General
+Public License, Version 3](LICENSE) (GPL-3.0-only).
 
-| Wer oder wofür | Erlaubt? |
-|---|---|
-| Privat, Hobby, Lernen | ja, kostenlos |
-| Öffentliche Verwaltung und Behörden | ja, kostenlos |
-| Gemeinnützige Organisationen | ja, kostenlos |
-| Schulen, Hochschulen, öffentliche Forschung | ja, kostenlos |
-| Unternehmen, Selbstständige, bezahlte Aufträge | nur mit vorheriger Erlaubnis |
-| Verkaufen, in ein Produkt einbauen, als Dienst anbieten | nur mit vorheriger Erlaubnis |
+- **Nutzen:** Jeder darf Sentimental kostenlos nutzen, privat wie beruflich, auch in Unternehmen und
+  Behörden.
+- **Ansehen und ändern:** Der Quelltext liegt offen. Du darfst ihn lesen, ändern und
+  weiterverwenden.
+- **Weitergeben:** Du darfst Sentimental weitergeben, auch verändert und auch gegen Geld. Dann
+  gehören die GPL 3 und der Quelltext dazu, und Änderungen müssen erkennbar sein.
 
-Das gilt für die App und für den Quelltext. Es gilt die
-[PolyForm Noncommercial License 1.0.0](LICENSE.md), auf Deutsch erklärt in [LIZENZ.md](LIZENZ.md).
+Das gilt auch für alle früheren Versionen in diesem Repository, selbst wenn dort noch die PolyForm
+Noncommercial License steht. Diese Zusammenfassung ist keine Lizenz: Verbindlich ist der englische
+Text in [LICENSE](LICENSE). Der [Haftungsausschluss](#haftungsausschluss) ergänzt ihn (Abschnitt 7 a
+der GPL).
 
-**Kommerzielle Nutzung: bitte vorher fragen.** Florian Bottermann-Noga steht einer kommerziellen
-Nutzung grundsätzlich offen gegenüber, möchte aber vorher ausdrücklich kontaktiert und um
-Einwilligung gebeten werden: per E-Mail an [mail@bottermann-noga.com](mailto:mail@bottermann-noga.com) oder
-öffentlich über das [Formular](https://github.com/FlorianBottermann-Noga/Sentimental/issues/new?template=kommerzielle-nutzung.yml).
-Dieser Hinweis ist noch keine Erlaubnis; sie gilt erst mit einer ausdrücklichen Zusage in Textform.
+Auf Deutsch erklärt ist die Lizenz in [LIZENZ.md](LIZENZ.md). Bausteine und Modelle anderer behalten
+ihre eigenen Lizenzen.
 
-*Commercial use: the author is open to it in principle, but asks to be contacted expressly beforehand
-and asked for consent: mail@bottermann-noga.com ([contact details](#kontakt)).
-This note is not a permission.*
+*Sentimental is open source under the [GNU General Public License, version 3](LICENSE)
+(GPL-3.0-only): anyone may use, study, change and share it, commercially too. Whoever passes it
+on, changed or not, has to do so under the GPL 3 and with the source code. This also applies to
+all earlier versions in this repository.*
+
+## Privates Projekt
+
+Sentimental ist ein rein privates Projekt von Florian Bottermann-Noga. Es ist außerhalb seiner
+Arbeitszeit und ausschließlich mit privaten Ressourcen entstanden und hat nichts mit seiner
+beruflichen Tätigkeit in der öffentlichen Verwaltung zu tun.
+
+*Sentimental is a purely private project by Florian Bottermann-Noga. It was created outside his
+working hours, using private resources only, and has nothing to do with his professional work in
+public administration.*
+
+## Haftungsausschluss
+
+Florian Bottermann-Noga hat Sentimental nach bestem Wissen und Gewissen entwickelt, getestet und
+optimiert, auch mit Hilfe von künstlicher Intelligenz. Trotzdem kann der Code Fehler enthalten. **Du
+nutzt Sentimental auf eigenes Risiko.** Sichere deine Daten regelmäßig und prüfe wichtige Ergebnisse
+selbst.
+
+Sentimental wird kostenlos und ohne Gewähr bereitgestellt. Die Haftung für Schäden aus der Nutzung
+ist ausgeschlossen, soweit das Gesetz das zulässt, etwa für Schäden durch Fehler im Code,
+Datenverlust, Ausfälle oder falsche Ergebnisse.
+
+Nicht ausgeschlossen ist die Haftung bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von
+Leben, Körper oder Gesundheit, für arglistig verschwiegene Mängel sowie nach dem
+Produkthaftungsgesetz und anderen zwingenden Vorschriften.
+
+Auswertungen von Texten sind Einschätzungen und können falsch sein. Triff keine wichtige
+Entscheidung allein danach.
+
+### Disclaimer
+
+Florian Bottermann-Noga has developed, tested and optimised Sentimental to the best of his knowledge
+and belief, also with the help of artificial intelligence. The code may still contain errors. **You
+use Sentimental at your own risk.** Back up your data regularly and check important results
+yourself.
+
+Sentimental is provided free of charge and without warranty. Liability for damage arising from its
+use is excluded as far as the law allows, for example for damage caused by errors in the code, data
+loss, outages or wrong results.
+
+Liability is not excluded for intent and gross negligence, for injury to life, body or health, for
+defects that were fraudulently concealed, or under the German Product Liability Act and other
+mandatory law. If the language versions differ, the German one applies.
 
 ## Quelltext
 
-Der ganze Quelltext liegt hier. Jeder kann nachlesen, wie die App rechnet und dass sie keine Texte
-verschickt. **Einsehbar heißt nicht „Open Source“:** Open-Source-Lizenzen erlauben auch die
-kommerzielle Nutzung, diese Lizenz nicht. Wer den Quelltext oder Teile davon verkaufen, in ein
-Produkt einbauen oder in einem Unternehmen einsetzen will, braucht vorher eine Erlaubnis.
+Der ganze Quelltext liegt hier und ist **Open Source**. Jeder kann nachlesen, wie die App rechnet
+und dass sie keine Texte verschickt.
 
 | Thema | Datei |
 |---|---|

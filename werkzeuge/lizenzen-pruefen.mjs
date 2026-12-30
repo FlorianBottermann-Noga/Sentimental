@@ -1,6 +1,6 @@
 // Prüft die Lizenzen aller npm-Pakete aus package-lock.json.
-// Erlaubt sind nur Lizenzen, die jede Nutzung erlauben, auch eine kommerzielle, und kein Copyleft
-// verlangen (GPL verträgt sich nicht mit der nichtkommerziellen Lizenz der App, siehe LIZENZ.md).
+// Erlaubt sind nur Lizenzen, die jede Nutzung erlauben und sich mit der GPL 3 der App vertragen
+// (siehe docs/LIZENZMODELL.md).
 // Aufruf: npm run lizenzen
 import { readFileSync } from "node:fs";
 

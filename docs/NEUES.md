@@ -10,4 +10,4 @@ Bestehende Analysen bleiben erhalten. Die Zusammenfassung ergänzt du mit einem 
 
 Installieren oder aktualisieren: siehe [Anleitung](https://github.com/FlorianBottermann-Noga/Sentimental#installieren).
 
-Frei für nichtkommerzielle Nutzung ([Lizenz](https://github.com/FlorianBottermann-Noga/Sentimental/blob/main/LIZENZ.md)). Kommerzielle Nutzung nur mit vorheriger Erlaubnis.
+Open Source unter der GPL 3 ([Lizenz](https://github.com/FlorianBottermann-Noga/Sentimental/blob/main/LIZENZ.md)).

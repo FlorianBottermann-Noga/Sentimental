@@ -6,7 +6,7 @@ members = ["datum", "kern", "einlesen", "pdf", "sprachmodell", "erkennung", "src
 version = "0.15.0"
 edition = "2021"
 rust-version = "1.92"
-license = "PolyForm-Noncommercial-1.0.0"
+license = "GPL-3.0-only"
 authors = ["Florian Bottermann-Noga"]
 publish = false
 

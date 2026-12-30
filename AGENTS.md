@@ -78,7 +78,7 @@ Diese Regeln gelten für alle, die hier mitarbeiten, auch für KI-Agenten.
   Übungskarten sind selbst geschriebene Sätze, nie Texte aus Datensätzen. Der Spielstand enthält
   keine Texte.
 - Neue Abhängigkeiten nur mit Lizenzen, die jede Nutzung erlauben, auch eine kommerzielle, und
-  ohne Copyleft (GPL verträgt sich nicht mit der nichtkommerziellen Lizenz der App);
+  sich mit der GPL 3 der App vertragen (freizügige und MPL-2.0);
   `deny.toml` und `werkzeuge/lizenzen-pruefen.mjs` dürfen dafür nicht gelockert werden, ohne
   dass der Rechteinhaber zustimmt.
 - Das gilt auch für eingebaute Dateien wie Schriften (`kern/schriften/`), die die Lizenzprüfung
@@ -172,12 +172,12 @@ Prüfung etwas, wird die Stelle bereinigt, nicht die Prüfung gelockert.
 - Keine Geheimnisse im Repository (Signaturschlüssel, Zertifikate, Zugangsdaten). Sie werden nie
   in einen Chat kopiert.
 - Keine Prüfungen abschalten, keine Force-Pushes auf `main`.
-- Rechte: © 2026 Florian Bottermann-Noga. Die App steht unter der PolyForm Noncommercial License
-  1.0.0 (`LICENSE.md`, wortgleich mit der Zeile „Required Notice“; deutsch erklärt in `LIZENZ.md`).
-- Lizenz (`docs/LIZENZMODELL.md`): frei für nichtkommerzielle Nutzung, kommerziell nur nach Anfrage
-  per E-Mail oder über das Formular in diesem Repository. Kein Verkauf: keine Testfassung, keine Lizenzprüfung, keine
-  Konten, keine Telemetrie; die App ist für alle gleich.
-- Der Quelltext ist einsehbar, aber nicht „Open Source“. App, README und Doku nennen ihn nie so.
+- Rechte: © 2026 Florian Bottermann-Noga. Die App ist Open Source unter der GNU General Public License,
+  Version 3 (GPL-3.0-only, Entscheidung vom 30. 12. 2026). `LICENSE` ist der unveränderte Originaltext,
+  damit GitHub die Lizenz erkennt; deutsch erklärt ist sie in `LIZENZ.md`, die Gründe stehen in
+  `docs/LIZENZMODELL.md`.
+- Keine Einschränkung der Nutzung in App, README und Doku: Sie widerspräche der GPL. Kein Verkauf, keine
+  Testfassung, keine Lizenzprüfung, keine Konten, keine Telemetrie; die App ist für alle gleich.
 - Dieses Repository ist öffentlich, auch der Verlauf, die Issues und die Protokolle der Prüfungen:
   keine Kontaktdaten außer denen des Rechteinhabers aus `LIZENZ.md` › Kontakt (Entscheidung vom
   30. 12. 2026; die Prüfung erlaubt genau diese eine Mailadresse), keine internen Pläne, keine echten Texte oder Namen. Datensätze zum
