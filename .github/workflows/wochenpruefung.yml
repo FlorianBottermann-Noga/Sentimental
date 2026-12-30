@@ -1,0 +1,107 @@
+# Jede Woche, auch wenn niemand etwas ändert: Sind Sicherheitslücken in den Bausteinen bekannt
+# geworden, und klappt die Installation der veröffentlichten Fassung noch genau mit den Befehlen aus
+# dem README? „Prüfen“ läuft nur bei einem Push oder Pull Request, „Bauen“ installiert Pakete vom
+# eigenen Testserver. Hier kommt alles von den öffentlichen Adressen. Veröffentlicht nichts.
+name: Wochenprüfung
+
+on:
+  schedule:
+    - cron: "17 5 * * 2"
+  push:
+    paths: [".github/workflows/wochenpruefung.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wochenpruefung-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ROH: https://raw.githubusercontent.com/${{ github.repository }}/main
+  NEUESTE: https://github.com/${{ github.repository }}/releases/latest
+
+jobs:
+  luecken:
+    name: Bekannte Sicherheitslücken
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CARGO_DENY_VERSION: 0.22.3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: npm-Pakete
+        run: npm audit --package-lock-only
+      - name: Rust-Pakete
+        if: ${{ !cancelled() }}
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo install --locked "cargo-deny@${CARGO_DENY_VERSION}"
+          cargo deny --locked check advisories
+
+  linux:
+    name: Installation von außen (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: {}
+    steps:
+      - name: Befehl aus dem README
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "$ROH/installieren.sh" | sh
+      - name: Es ist die neueste Fassung, und sie startet
+        run: |
+          set -euo pipefail
+          soll=$(basename "$(curl -fsSLI --retry 3 -o /dev/null -w '%{url_effective}' "$NEUESTE")")
+          ist=$(dpkg-query -W -f='${Version}' sentimental)
+          echo "veröffentlicht: $soll, installiert: $ist"
+          test "v$ist" = "$soll"
+          sudo apt-get install -y -qq xvfb > /dev/null
+          code=0; timeout 15 xvfb-run -a sentimental || code=$?
+          # 124: Die App lief noch, als die Zeit um war.
+          if [ "$code" != 124 ]; then echo "::error::Die App hat sich beendet (Code $code)"; exit 1; fi
+
+  windows:
+    name: Installation von außen (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions: {}
+    steps:
+      # Windows PowerShell 5.1, bei jedem Windows dabei.
+      - name: Befehl aus dem README
+        shell: powershell
+        run: |
+          irm "$env:ROH/installieren.ps1" | iex
+          $soll = (curl.exe -fsSLI --retry 3 -o NUL -w '%{url_effective}' $env:NEUESTE).Split('/')[-1]
+          $ist = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Sentimental').DisplayVersion
+          "veröffentlicht: $soll, installiert: $ist"
+          if ("v$ist" -ne $soll) { throw 'Installiert ist nicht die neueste Fassung.' }
+
+  # Ein Lauf nach Zeitplan hat keinen Zuschauer: Schlägt er fehl, steht es als Issue im Repository
+  # (eines, das offen bleibt, bis es jemand schließt). Einzelheiten stehen nur im Lauf.
+  melden:
+    name: Fehlschlag melden
+    needs: [luecken, linux, windows]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Issue anlegen oder ergänzen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          titel='Wochenprüfung fehlgeschlagen'
+          text="Die wöchentliche Prüfung hat etwas gefunden. Einzelheiten: $LAUF"
+          nummer=$(gh issue list --state open --limit 200 --json number,title | jq -r --arg t "$titel" '[.[] | select(.title == $t)][0].number // empty')
+          if [ -n "$nummer" ]; then gh issue comment "$nummer" --body "$text"; else gh issue create --title "$titel" --body "$text"; fi

@@ -43,6 +43,19 @@ unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
 
+# Bekannte Sicherheitslücken und aufgegebene Pakete (RustSec), in „Prüfen“ und jede Woche in
+# „Wochenprüfung“. Aufgegebene Pakete zählen nur, wenn Sentimental sie selbst einbindet; was Typst
+# mitbringt, lässt sich hier nicht austauschen. Ausnahmen nur mit Begründung.
 [advisories]
 version = 2
 yanked = "warn"
+unmaintained = "workspace"
+ignore = [
+  # quick-xml 0.38 kommt nur über Typst (citationberg) und liest dort Zitierstile für
+  # Literaturverzeichnisse, die Sentimental nicht setzt. Dateien der Nutzer liest quick-xml 0.42, das
+  # nicht betroffen ist. Bei einer neuen Fassung von Typst erneut prüfen.
+  { id = "RUSTSEC-2026-0194", reason = "quick-xml 0.38 nur über Typst, liest keine Dateien der Nutzer" },
+  { id = "RUSTSEC-2026-0195", reason = "quick-xml 0.38 nur über Typst, liest keine Dateien der Nutzer" },
+  { id = "RUSTSEC-2026-0192", reason = "ttf-parser wird nicht mehr gepflegt, eine Lücke ist nicht bekannt; liest nur die eingebaute Schrift" },
+  { id = "RUSTSEC-2026-0543", reason = "chrono wird nicht mehr gepflegt, eine Lücke ist nicht bekannt; Ersatz wäre jiff oder time" },
+]

@@ -65,7 +65,7 @@ npm run check && npm run build && npm run lizenzen && npm run schutz
 ```
 
 ```bash
-cargo deny --locked check licenses bans sources
+cargo deny --locked check advisories licenses bans sources
 ```
 
 ## Ausprobieren

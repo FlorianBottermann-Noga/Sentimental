@@ -109,7 +109,7 @@ jobs:
         run: cargo test --workspace --locked
 
   lizenzen-rust:
-    name: Lizenzen und Herkunft der Rust-Pakete
+    name: Lizenzen, Lücken und Herkunft der Rust-Pakete
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -120,4 +120,4 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal
           cargo install --locked "cargo-deny@${CARGO_DENY_VERSION}"
-          cargo deny --locked check licenses bans sources
+          cargo deny --locked check advisories licenses bans sources
