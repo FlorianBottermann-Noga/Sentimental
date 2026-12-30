@@ -719,7 +719,10 @@ pub fn zusammenfassen(p: &Projekt, modelle: &mut dyn Modelle) -> Result<Option<Z
         for x in &e.eckdaten {
             let (was, wert, aus) = (als_titel(&x.was), glatt(&x.wert), liste.gueltig(&x.aus));
             if !was.is_empty() && !wert.is_empty() && !aus.is_empty() {
-                plan.eckdaten.push((liste.vormerken(format!("{was}: {wert}"), &aus, false), was, wert, aus));
+                let platz = liste.vormerken(format!("{was}: {wert}"), &aus, false);
+                // Das Datum einer Quelle ist keine Angabe aus ihr: Hier zählt nur ihr Wortlaut.
+                liste.prueflinge[platz].umfeld = lesestoff.stellen(&notizen, &aus, UMFELD, false);
+                plan.eckdaten.push((platz, was, wert, aus));
             }
         }
         // Die Schlagzeile fasst alles zusammen; belegt sein muss sie durch Einstieg und Kapitel.
@@ -985,8 +988,9 @@ impl Lesestoff<'_> {
         s.trim_end().to_string()
     }
 
-    /// Die Stellen zu einigen Notizen: der Text um jeden Beleg, je Stück zusammengefasst.
-    fn stellen(&self, notizen: &[Notiz], aus: &[usize], umfeld: usize) -> String {
+    /// Die Stellen zu einigen Notizen: der Text um jeden Beleg, je Stück zusammengefasst, mit
+    /// oder ohne Titel und Datum der Quelle.
+    fn stellen(&self, notizen: &[Notiz], aus: &[usize], umfeld: usize, mit_kopf: bool) -> String {
         let mut je_stueck: Vec<(usize, Vec<(usize, usize)>)> = Vec::new();
         let mut sortiert: Vec<(usize, usize, usize)> = aus.iter().flat_map(|&i| notizen[i].belege.iter().map(move |&(von, bis)| (notizen[i].stueck, von, bis))).collect();
         sortiert.sort_unstable();
@@ -1004,7 +1008,12 @@ impl Lesestoff<'_> {
             .into_iter()
             .map(|(s, f)| {
                 let text = self.stuecke[s].text;
-                format!("Quelle {}:\n{}", kopfzeile(self.quelle(s)), f.iter().map(|&(v, b)| text[v..b].trim()).collect::<Vec<_>>().join("\n[…]\n"))
+                let wortlaut = f.iter().map(|&(v, b)| text[v..b].trim()).collect::<Vec<_>>().join("\n[…]\n");
+                if mit_kopf {
+                    format!("Quelle {}:\n{wortlaut}", kopfzeile(self.quelle(s)))
+                } else {
+                    wortlaut
+                }
             })
             .collect();
         teile.join("\n\n")
@@ -1012,7 +1021,7 @@ impl Lesestoff<'_> {
 
     fn pruefling(&self, text: String, notizen: &[Notiz], aus: &[usize], berichtigen: bool) -> Pruefling {
         // Viele Stellen (Überschriften): engere Fenster, damit alles in den Kontext passt.
-        let stellen = self.stellen(notizen, aus, if aus.len() > 6 { UMFELD / 4 } else { UMFELD });
+        let stellen = self.stellen(notizen, aus, if aus.len() > 6 { UMFELD / 4 } else { UMFELD }, true);
         let umfeld = format!("{stellen}\n{}", self.p.frage.as_deref().unwrap_or_default());
         Pruefling { text, stellen, umfeld, berichtigen }
     }
@@ -1115,7 +1124,7 @@ mod tests {
                     {"satz": "Nordstadt gewinnt das Derby gegen Südhafen mit 2:1.", "aus": [1]},
                     {"satz": "Es war das 12. Derby in Folge.", "aus": [1]},
                 ],
-                "eckdaten": [{"was": "Endstand", "wert": "2:1", "aus": [1]}, {"was": "Karten", "wert": "7", "aus": [1]}],
+                "eckdaten": [{"was": "Endstand", "wert": "2:1", "aus": [1]}, {"was": "Karten", "wert": "7", "aus": [1]}, {"was": "Datum", "wert": "3. März 2019", "aus": [1]}],
                 "kapitel": [
                     {"titel": "Falks Elfmeter", "saetze": [{"satz": "In der 88. Minute trifft Mira Falk vom Punkt", "aus": [2, 99]}, {"satz": "Ohne Stelle.", "aus": [98]}]},
                     {"titel": "Streit um das Handspiel", "saetze": [{"satz": "Alle Fans halten den Elfmeter für einen Witz.", "aus": [9]}, {"satz": "Ein Fan lobt die Stimmung.", "aus": [10]}]},
@@ -1127,7 +1136,8 @@ mod tests {
 
     #[test]
     fn nur_belegtes_bleibt() {
-        let p = projekt(&[("Spielbericht", SPIEL), ("Aus der Kurve", FAN)]);
+        let mut p = projekt(&[("Spielbericht", SPIEL), ("Aus der Kurve", FAN)]);
+        p.quellen[0].datum = Some("2019-03-03".into());
         let mut m = Drehbuch {
             gefragt: Vec::new(),
             antwort: |arbeit, text| match arbeit {
@@ -1142,6 +1152,7 @@ mod tests {
         let z = zusammenfassen(&p, &mut m).unwrap().unwrap();
         assert_eq!(z.ueberschrift, "Später Elfmeter entscheidet das Derby");
         assert_eq!(absatz(&z.einstieg), "Nordstadt gewinnt das Derby gegen Südhafen mit 2:1.", "eine erfundene Zahl fällt auch in der zweiten Fassung weg");
+        // Erfunden ist die Zahl der Karten; das Datum steht nur über der Quelle, nicht in ihr.
         assert_eq!(z.eckdaten, vec![Eckdatum { was: "Endstand".into(), wert: "2:1".into(), quellen: vec![p.quellen[0].id.clone()] }]);
         assert_eq!(z.kapitel[0].saetze.len(), 1, "ohne gültige Stelle kein Satz");
         assert_eq!(z.kapitel[0].saetze[0].text, "In der 88. Minute trifft Mira Falk vom Punkt.");
@@ -1151,7 +1162,7 @@ mod tests {
         assert!(!z.auszug && z.gegengelesen);
         // Geschrieben wird nach dem Wortlaut der Quellen, durchgezählt über alle.
         let block = &m.gefragt.iter().find(|(a, _)| *a == Arbeit::Schreiben).unwrap().1;
-        assert!(block.starts_with("Quelle „Spielbericht“\n1. Am Samstag trennten sich"), "{block}");
+        assert!(block.starts_with("Quelle „Spielbericht“, veröffentlicht: 3. März 2019\n1. Am Samstag trennten sich"), "{block}");
         assert!(
             block.contains("\n2. In der 88. Minute traf Mira Falk per Elfmeter zum Sieg.\n3. Trainerin") && block.contains("\n\nQuelle „Aus der Kurve“\n8. Ich stand"),
             "{block}"
@@ -1159,7 +1170,6 @@ mod tests {
         // Erfundene Zahlen fallen ohne Modell auf.
         assert!(!m.gefragt.iter().any(|(a, t)| *a == Arbeit::Pruefen && t.contains("12. Derby")));
         // Gilt nur für genau diese Quellen.
-        let mut p = p;
         p.zusammenfassung = Some(z);
         let jetzt: Vec<(String, String)> = p.quellen.iter().map(|q| (q.id.clone(), q.sha256.clone())).collect();
         assert!(p.zusammenfassung_zu(&jetzt).is_some());
