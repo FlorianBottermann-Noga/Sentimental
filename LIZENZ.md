@@ -54,8 +54,10 @@ Website: [bottermann-noga.com](https://bottermann-noga.com)
 
 - **Einsehbar, nicht „Open Source“:** Der Quelltext liegt offen, damit sich nachprüfen lässt, was die
   App tut. Open-Source-Lizenzen erlauben immer auch kommerzielle Nutzung; diese Lizenz tut das nicht.
-- **Gewährleistung und Haftung:** App und Quelltext werden so überlassen, wie sie sind, ohne Gewähr,
-  soweit das Gesetz das zulässt.
+- **Gewährleistung und Haftung:** App und Quelltext sind nach bestem Wissen und Gewissen entwickelt,
+  getestet und optimiert, auch mit Hilfe von künstlicher Intelligenz. Sie können trotzdem Fehler
+  enthalten und werden ohne Gewähr überlassen. Du nutzt sie auf eigenes Risiko. Was genau gilt, steht im
+  [Haftungsausschluss](README.md#haftungsausschluss).
 - **Fremde Bausteine** stehen unter ihren eigenen Lizenzen. Die App zeigt sie unter „Über die App“
   mit ihren Lizenztexten.
 - **Modelle:** Gemma 4 und Qwen3.6 (Apache-2.0) und Whisper (MIT) lädt die App bei Bedarf; sie

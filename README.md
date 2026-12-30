@@ -132,6 +132,39 @@ Dieser Hinweis ist noch keine Erlaubnis; sie gilt erst mit einer ausdrücklichen
 and asked for consent: mail@bottermann-noga.com ([contact details](#kontakt)).
 This note is not a permission.*
 
+## Haftungsausschluss
+
+Florian Bottermann-Noga hat Sentimental nach bestem Wissen und Gewissen entwickelt, getestet und
+optimiert, auch mit Hilfe von künstlicher Intelligenz. Trotzdem kann der Code Fehler enthalten. **Du
+nutzt Sentimental auf eigenes Risiko.** Sichere deine Daten regelmäßig und prüfe wichtige Ergebnisse
+selbst.
+
+Sentimental wird kostenlos und ohne Gewähr bereitgestellt. Die Haftung für Schäden aus der Nutzung
+ist ausgeschlossen, soweit das Gesetz das zulässt, etwa für Schäden durch Fehler im Code,
+Datenverlust, Ausfälle oder falsche Ergebnisse.
+
+Nicht ausgeschlossen ist die Haftung bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von
+Leben, Körper oder Gesundheit, für arglistig verschwiegene Mängel sowie nach dem
+Produkthaftungsgesetz und anderen zwingenden Vorschriften.
+
+Auswertungen von Texten sind Einschätzungen und können falsch sein. Triff keine wichtige
+Entscheidung allein danach.
+
+### Disclaimer
+
+Florian Bottermann-Noga has developed, tested and optimised Sentimental to the best of his knowledge
+and belief, also with the help of artificial intelligence. The code may still contain errors. **You
+use Sentimental at your own risk.** Back up your data regularly and check important results
+yourself.
+
+Sentimental is provided free of charge and without warranty. Liability for damage arising from its
+use is excluded as far as the law allows, for example for damage caused by errors in the code, data
+loss, outages or wrong results.
+
+Liability is not excluded for intent and gross negligence, for injury to life, body or health, for
+defects that were fraudulently concealed, or under the German Product Liability Act and other
+mandatory law. If the language versions differ, the German one applies.
+
 ## Quelltext
 
 Der ganze Quelltext liegt hier. Jeder kann nachlesen, wie die App rechnet und dass sie keine Texte

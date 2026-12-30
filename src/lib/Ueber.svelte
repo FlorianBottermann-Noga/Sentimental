@@ -80,6 +80,17 @@
       <pre>{lizenztext}</pre>
     </details>
 
+    <h3>Haftungsausschluss</h3>
+    <p>
+      Die App ist nach bestem Wissen und Gewissen entwickelt, getestet und optimiert, auch mit Hilfe von künstlicher Intelligenz. Trotzdem kann der Code Fehler
+      enthalten. Du nutzt sie auf eigenes Risiko. Auswertungen sind Einschätzungen und können falsch sein.
+    </p>
+    <p>
+      Die App ist kostenlos und kommt ohne Gewähr. Die Haftung ist ausgeschlossen, soweit das Gesetz das zulässt, nicht aber bei Vorsatz und grober
+      Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit, für arglistig verschwiegene Mängel sowie nach dem Produkthaftungsgesetz und anderen
+      zwingenden Vorschriften.
+    </p>
+
     <h3>Modelle</h3>
     <p class="leise-text klein">Die Modelle gehören nicht zur App. Sie werden bei Bedarf von huggingface.co geladen, vom Hersteller selbst oder in der Fassung der Entwickler von llama.cpp und whisper.cpp, mit denen die App rechnet. Sie stehen unter den Lizenzen ihrer Urheber. Für eigene Modelldateien gilt die Lizenz, unter der du sie bekommen hast.</p>
     <ul class="modelle">
