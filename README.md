@@ -4,8 +4,7 @@
 zeigt, was gelobt und was kritisiert wird, und macht daraus einen Bericht, den jeder versteht. Alles
 läuft auf deinem eigenen Rechner, kein Text verlässt ihn.
 
-Kostenlos für Privatleute, Schulen, Behörden und gemeinnützige Organisationen. Für Windows und
-Linux, auf Deutsch.
+Kostenlos und Open Source, für alle. Läuft unter Windows und Linux, auf Deutsch.
 
 ![Ein Bericht: die Frage als Überschrift, darunter „Worum es geht“ mit Schlagzeile, den wichtigsten Angaben und der Geschichte in kurzen Kapiteln](docs/bilder/bericht.png)
 
