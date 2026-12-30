@@ -33,9 +33,11 @@ Für **jede kommerzielle Nutzung**, zum Beispiel:
 - die App, den Quelltext oder Teile davon verkaufen, vermieten, in ein eigenes Produkt einbauen oder
   als Dienst anbieten
 
-Ohne ausdrückliche Erlaubnis ist das nicht gestattet. Stell vorher eine
+Ohne ausdrückliche Erlaubnis ist das nicht gestattet. Florian Bottermann-Noga steht einer
+kommerziellen Nutzung aber grundsätzlich offen gegenüber. Er möchte vorher ausdrücklich kontaktiert
+und um Einwilligung gebeten werden: Stell dafür eine
 [Anfrage](https://github.com/FlorianBottermann-Noga/Sentimental/issues/new?template=kommerzielle-nutzung.yml)
-auf GitHub. Ob und zu welchen Bedingungen es eine Erlaubnis gibt, entscheidet der Rechteinhaber im
+auf GitHub. Dieser Hinweis ist noch keine Erlaubnis. Ob und zu welchen Bedingungen es eine Erlaubnis gibt, entscheidet der Rechteinhaber im
 Einzelfall. Im Zweifel: fragen.
 
 ## Was sonst noch gilt

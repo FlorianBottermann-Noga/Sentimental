@@ -122,9 +122,14 @@ Deine Analysen und die Modelle bleiben dabei auf dem Rechner. Wo sie liegen, ste
 Das gilt für die App und für den Quelltext. Es gilt die
 [PolyForm Noncommercial License 1.0.0](LICENSE.md), auf Deutsch erklärt in [LIZENZ.md](LIZENZ.md).
 
-**Du möchtest Sentimental kommerziell nutzen?**
-[Stell hier eine Anfrage](https://github.com/FlorianBottermann-Noga/Sentimental/issues/new?template=kommerzielle-nutzung.yml),
-bevor du anfängst.
+**Kommerzielle Nutzung: bitte vorher fragen.** Florian Bottermann-Noga steht einer kommerziellen
+Nutzung grundsätzlich offen gegenüber, möchte aber vorher ausdrücklich kontaktiert und um
+Einwilligung gebeten werden: [Anfrage stellen](https://github.com/FlorianBottermann-Noga/Sentimental/issues/new?template=kommerzielle-nutzung.yml).
+Dieser Hinweis ist noch keine Erlaubnis; sie gilt erst mit einer ausdrücklichen Zusage in Textform.
+
+*Commercial use: the author is open to it in principle, but asks to be contacted expressly beforehand
+and asked for consent ([request form](https://github.com/FlorianBottermann-Noga/Sentimental/issues/new?template=kommerzielle-nutzung.yml)).
+This note is not a permission.*
 
 ## Quelltext
 
