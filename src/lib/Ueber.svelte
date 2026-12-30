@@ -70,10 +70,10 @@
     <h3>Lizenz</h3>
     <p>
       Frei für nichtkommerzielle Nutzung: privat, in Schulen, Hochschulen und Forschung, in gemeinnützigen Organisationen und Behörden. Für kommerzielle
-      Nutzung frag vorher über <span class="adresse">github.com/FlorianBottermann-Noga/Sentimental</span>.
+      Nutzung frag vorher per E-Mail an <span class="adresse">mail@bottermann-noga.com</span>.
     </p>
     <p>
-      Dort liegt auch der Quelltext. Er ist einsehbar, damit sich nachprüfen lässt, was die App tut, aber nicht „Open Source“: Auch für ihn gilt diese Lizenz.
+      Der Quelltext liegt unter <span class="adresse">github.com/FlorianBottermann-Noga/Sentimental</span>. Er ist einsehbar, damit sich nachprüfen lässt, was die App tut, aber nicht „Open Source“: Auch für ihn gilt diese Lizenz.
     </p>
     <details>
       <summary><span class="name">PolyForm Noncommercial License 1.0.0</span> <span class="lizenz">Lizenztext, englisch</span></summary>

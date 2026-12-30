@@ -124,11 +124,12 @@ Das gilt für die App und für den Quelltext. Es gilt die
 
 **Kommerzielle Nutzung: bitte vorher fragen.** Florian Bottermann-Noga steht einer kommerziellen
 Nutzung grundsätzlich offen gegenüber, möchte aber vorher ausdrücklich kontaktiert und um
-Einwilligung gebeten werden: [Anfrage stellen](https://github.com/FlorianBottermann-Noga/Sentimental/issues/new?template=kommerzielle-nutzung.yml).
+Einwilligung gebeten werden: per E-Mail an [mail@bottermann-noga.com](mailto:mail@bottermann-noga.com) oder
+öffentlich über das [Formular](https://github.com/FlorianBottermann-Noga/Sentimental/issues/new?template=kommerzielle-nutzung.yml).
 Dieser Hinweis ist noch keine Erlaubnis; sie gilt erst mit einer ausdrücklichen Zusage in Textform.
 
 *Commercial use: the author is open to it in principle, but asks to be contacted expressly beforehand
-and asked for consent ([request form](https://github.com/FlorianBottermann-Noga/Sentimental/issues/new?template=kommerzielle-nutzung.yml)).
+and asked for consent: mail@bottermann-noga.com ([contact details](#kontakt)).
 This note is not a permission.*
 
 ## Quelltext
@@ -150,3 +151,13 @@ Produkt einbauen oder in einem Unternehmen einsetzen will, braucht vorher eine E
 Schreib ein [Issue](https://github.com/FlorianBottermann-Noga/Sentimental/issues/new/choose). Issues
 sind öffentlich: Bitte keine persönlichen Daten und keine vertraulichen Texte hineinschreiben.
 Sicherheitslücken meldest du bitte [vertraulich](SECURITY.md).
+
+## Kontakt
+
+Florian Bottermann-Noga<br>
+Im Hufschmied 8<br>
+45894 Gelsenkirchen<br>
+Nordrhein-Westfalen, Deutschland
+
+E-Mail: [mail@bottermann-noga.com](mailto:mail@bottermann-noga.com)<br>
+Website: [bottermann-noga.com](https://bottermann-noga.com)

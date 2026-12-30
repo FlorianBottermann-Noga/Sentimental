@@ -166,11 +166,12 @@ Prüfung etwas, wird die Stelle bereinigt, nicht die Prüfung gelockert.
 - Rechte: © 2026 Florian Bottermann-Noga. Die App steht unter der PolyForm Noncommercial License
   1.0.0 (`LICENSE.md`, wortgleich mit der Zeile „Required Notice“; deutsch erklärt in `LIZENZ.md`).
 - Lizenz (`docs/LIZENZMODELL.md`): frei für nichtkommerzielle Nutzung, kommerziell nur nach Anfrage
-  über das Formular in diesem Repository. Kein Verkauf: keine Testfassung, keine Lizenzprüfung, keine
+  per E-Mail oder über das Formular in diesem Repository. Kein Verkauf: keine Testfassung, keine Lizenzprüfung, keine
   Konten, keine Telemetrie; die App ist für alle gleich.
 - Der Quelltext ist einsehbar, aber nicht „Open Source“. App, README und Doku nennen ihn nie so.
 - Dieses Repository ist öffentlich, auch der Verlauf, die Issues und die Protokolle der Prüfungen:
-  keine privaten Kontaktdaten, keine internen Pläne, keine echten Texte oder Namen. Datensätze zum
+  keine Kontaktdaten außer denen des Rechteinhabers aus `LIZENZ.md` › Kontakt (Entscheidung vom
+  30. 12. 2026; die Prüfung erlaubt genau diese eine Mailadresse), keine internen Pläne, keine echten Texte oder Namen. Datensätze zum
   Messen werden weder zitiert noch über Kennungen einzelner Beiträge auffindbar gemacht.
 - Commits des Rechteinhabers und seiner Agenten tragen als Autor und Committer nur dessen anonyme
   GitHub-Adresse (`…@users.noreply.github.com`), ohne weitere Adressen und ohne Links zu

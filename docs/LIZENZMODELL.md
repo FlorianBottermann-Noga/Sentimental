@@ -57,9 +57,10 @@ Die App prüft das nicht technisch. Sie nennt die Lizenz unter „Über die App�
 
 ## Anfragen für kommerzielle Nutzung
 
-Über das Formular
+Per E-Mail an [mail@bottermann-noga.com](mailto:mail@bottermann-noga.com) oder über das Formular
 [Anfrage zur kommerziellen Nutzung](https://github.com/FlorianBottermann-Noga/Sentimental/issues/new?template=kommerzielle-nutzung.yml).
-Es legt ein Issue an, und Issues sind öffentlich sichtbar. Eine Erlaubnis gilt erst, wenn der
+Das Formular legt ein Issue an, und Issues sind öffentlich sichtbar. Die vollständigen Kontaktdaten
+stehen in [LIZENZ.md](../LIZENZ.md#kontakt). Eine Erlaubnis gilt erst, wenn der
 Rechteinhaber sie in Textform gegeben hat: für wen, wofür und wie lange.
 
 ## Beiträge anderer

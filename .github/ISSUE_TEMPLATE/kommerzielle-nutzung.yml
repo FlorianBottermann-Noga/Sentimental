@@ -7,6 +7,7 @@ body:
       value: |
         Für jede kommerzielle Nutzung brauchst du vorher eine Erlaubnis. Diese Anfrage ist
         **öffentlich**: Bitte keine vertraulichen Angaben, Telefonnummern oder Adressen eintragen.
+        Vertraulich geht es per E-Mail: mail@bottermann-noga.com
   - type: input
     id: wer
     attributes:

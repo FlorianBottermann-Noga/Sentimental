@@ -15,6 +15,8 @@ const wurzel = join(dirname(fileURLToPath(import.meta.url)), "..");
 const git = (...a) => execFileSync("git", ["-C", wurzel, ...a], { encoding: "utf8", maxBuffer: 1 << 28 });
 
 const ADRESSE = /[\p{L}\d._%+-]+@[a-z\d-]+(?:\.[a-z\d-]+)+/giu;
+/** Die öffentliche Kontaktadresse des Rechteinhabers (`LIZENZ.md` › Kontakt), genau diese und nur in Dateien */
+const KONTAKT = "mail@bottermann-noga.com";
 /** Beispieladressen, anonyme GitHub-Adressen und Dateinamen wie `128x128@2x.png` */
 const adresseErlaubt = (a) => /@(?:[\w-]+\.)*(?:example\.(?:org|com|net)|example|users\.noreply\.github\.com)$|@2x\.png$/i.test(a);
 
@@ -41,10 +43,10 @@ for (const datei of dateien) {
   if (/\.jpe?g$/.test(datei) && /Exif|http:\/\/ns\.adobe\.com/.test(roh.toString("latin1"))) fehler.push(`${datei}: eingebettete Angaben`);
   if (roh.includes(0)) continue;
   const text = roh.toString("utf8");
-  for (const m of text.matchAll(ADRESSE)) if (!adresseErlaubt(m[0])) fehler.push(`${datei}:${zeile(text, m.index)}: E-Mail-Adresse`);
+  for (const m of text.matchAll(ADRESSE)) if (m[0] !== KONTAKT && !adresseErlaubt(m[0])) fehler.push(`${datei}:${zeile(text, m.index)}: E-Mail-Adresse`);
   for (const [muster, was] of VERBOTEN) for (const m of text.matchAll(muster)) fehler.push(`${datei}:${zeile(text, m.index)}: ${was}`);
   if (datei.endsWith(".md")) {
-    for (const m of text.matchAll(/\]\((?!https?:|#)([^)#\s]+)/g)) {
+    for (const m of text.matchAll(/\]\((?!https?:|mailto:|#)([^)#\s]+)/g)) {
       if (!existsSync(join(wurzel, dirname(datei), m[1]))) fehler.push(`${datei}:${zeile(text, m.index)}: Verweis ins Leere (${m[1]})`);
     }
   }
