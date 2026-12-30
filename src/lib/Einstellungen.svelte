@@ -132,7 +132,7 @@
       <button class="klein" onclick={hilfe}>Handbuch öffnen <span class="taste">F1</span></button>
     </div>
     <div class="reihe">
-      <p class="klein">{programm} · © 2026 Florian Bottermann-Noga · frei für nichtkommerzielle Nutzung</p>
+      <p class="klein">{programm} · © 2026 Florian Bottermann-Noga · Open Source (GPL 3)</p>
       <button class="klein" onclick={ueber}>Über die App und Lizenzen …</button>
     </div>
   </section>

@@ -1,6 +1,6 @@
 # Lizenz- und Herkunftsprüfung der Rust-Abhängigkeiten (cargo-deny).
-# Erlaubt sind nur Lizenzen, die jede Nutzung erlauben, auch eine kommerzielle, und kein Copyleft
-# verlangen (GPL verträgt sich nicht mit der nichtkommerziellen Lizenz der App, siehe LIZENZ.md).
+# Erlaubt sind nur Lizenzen, die jede Nutzung erlauben und sich mit der GPL 3 der App vertragen: freizügige
+# und die MPL-2.0 (siehe docs/LIZENZMODELL.md).
 
 [graph]
 all-features = false
@@ -29,7 +29,7 @@ allow = [
   "MPL-2.0",
   "CDLA-Permissive-2.0",
 ]
-# Die eigenen Pakete stehen unter PolyForm Noncommercial und liegen nicht auf crates.io.
+# Die eigenen Pakete stehen unter der GPL-3.0-only und liegen nicht auf crates.io.
 [licenses.private]
 ignore = true
 

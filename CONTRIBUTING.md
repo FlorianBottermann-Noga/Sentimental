@@ -19,20 +19,15 @@ vertraulichen Dokumente, auch nicht „anonymisiert“.
 1. Besprich größere Änderungen vorher in einem Issue.
 2. Die Regeln stehen in [AGENTS.md](AGENTS.md) (für Menschen und KI-Agenten), Aufbau und Prüfungen in
    [docs/ENTWICKELN.md](docs/ENTWICKELN.md).
-3. Neue Abhängigkeiten nur mit Lizenzen, die jede Nutzung erlauben, und ohne GPL.
+3. Neue Abhängigkeiten nur mit Lizenzen, die jede Nutzung erlauben und sich mit der GPL 3 vertragen.
 
 ## Rechte an Beiträgen
 
-Sentimental steht unter der [PolyForm Noncommercial License 1.0.0](LICENSE.md). Erlaubnisse für
-kommerzielle Nutzung vergibt nur der Rechteinhaber. Damit das auch für Beiträge geht:
-
-Mit einem Beitrag (Code, Text, Daten, Grafik) bestätigst du, dass du ihn selbst geschaffen hast oder
-ihn beitragen darfst. Du räumst Florian Bottermann-Noga, dem Rechteinhaber von Sentimental, ein
-einfaches, zeitlich und räumlich unbeschränktes, unwiderrufliches und kostenloses Recht ein, ihn zu
-nutzen, zu ändern, zu veröffentlichen und unter der Lizenz von Sentimental **oder jeder anderen
-Lizenz, auch einer kommerziellen**, weiterzugeben. Deine eigenen Rechte an deinem Beitrag bleiben dir.
+Sentimental steht unter der [GNU General Public License, Version 3](LICENSE). Mit einem Beitrag
+(Code, Text, Daten, Grafik) bestätigst du, dass du ihn selbst geschaffen hast oder ihn beitragen
+darfst, und stellst ihn unter dieselbe Lizenz (GPL-3.0-only). Deine eigenen Rechte an deinem Beitrag
+bleiben dir.
 
 *By contributing you confirm that the contribution is your own work (or that you may contribute it)
-and grant Florian Bottermann-Noga, the licensor of Sentimental, a non-exclusive, worldwide, perpetual,
-irrevocable, royalty-free right to use, change, publish and sublicense it under the license of
-Sentimental or any other license, including commercial ones. You keep your own rights.*
+and license it under the same licence as Sentimental (GPL-3.0-only). You keep your own rights to
+it.*

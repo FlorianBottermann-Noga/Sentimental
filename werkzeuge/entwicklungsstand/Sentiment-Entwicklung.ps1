@@ -19,7 +19,7 @@ Zugang bleibt in der Anmeldeverwaltung von gh und steht in keiner Datei dieses S
 
 Entfernen: Sentiment-Entwicklung.ps1 -Entfernen
 
-© 2026 Florian Bottermann-Noga. PolyForm Noncommercial 1.0.0 (LICENSE.md).
+© 2026 Florian Bottermann-Noga. Open Source unter der GPL 3 (LICENSE).
 #>
 param([switch]$Einrichten, [switch]$Entfernen, [switch]$Aufgefrischt)
 

@@ -7,7 +7,7 @@
 # Paketverwaltung des Systems. Dafür fragt das System nach dem Passwort. Analysen und Modelle
 # bleiben beim Aktualisieren erhalten.
 #
-# © 2026 Florian Bottermann-Noga. PolyForm Noncommercial 1.0.0 (LICENSE.md).
+# © 2026 Florian Bottermann-Noga. Open Source unter der GPL 3 (LICENSE).
 set -eu
 
 QUELLE="${SENTIMENTAL_QUELLE:-https://github.com/FlorianBottermann-Noga/Sentimental/releases/latest/download}"

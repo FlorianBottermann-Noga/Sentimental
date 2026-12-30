@@ -2,43 +2,31 @@
 
 © 2026 Florian Bottermann-Noga
 
-Sentimental ist **frei für nichtkommerzielle Nutzung**. App und Quelltext stehen unter der
-[PolyForm Noncommercial License 1.0.0](LICENSE.md). Verbindlich ist der englische Lizenztext in
-`LICENSE.md`; diese Seite erklärt ihn nur kurz auf Deutsch.
+**Sentimental ist Open Source.** App und Quelltext stehen unter der
+[GNU General Public License, Version 3](LICENSE), kurz GPL 3 (GPL-3.0-only). Verbindlich ist der
+englische Lizenztext in `LICENSE`; diese Seite erklärt ihn nur kurz auf Deutsch.
 
-## Wer Sentimental frei nutzen darf
+## Was du darfst
 
-Kostenlos und ohne zu fragen:
+- **Nutzen:** kostenlos und ohne zu fragen, privat, in Schulen, Behörden und Vereinen, als
+  Selbstständige und im Unternehmen
+- **Ansehen und ändern:** Der Quelltext liegt offen. Du darfst ihn lesen, ändern und weiterverwenden.
+- **Weitergeben:** im Original oder verändert, auch gegen Geld
 
-- **Privatleute:** für eigene Zwecke, zum Lernen, für Hobby und private Blogs, solange kein
-  Geschäft daraus werden soll
-- **Öffentliche Verwaltung:** Behörden und andere staatliche Einrichtungen
-- **Gemeinnützige Organisationen,** auch für Umweltschutz, Gesundheit und öffentliche Sicherheit
-- **Bildung und Forschung:** Schulen, Hochschulen und öffentliche Forschungseinrichtungen
+## Was dabei zu beachten ist
 
-Bei diesen Einrichtungen spielt es keine Rolle, woher ihr Geld kommt.
+Wer Sentimental oder eine veränderte Fassung weitergibt,
 
-**Quelltext:** Du darfst ihn lesen und für nichtkommerzielle Zwecke ändern.
+- gibt sie wieder unter der GPL 3 weiter, mit Lizenztext und Urheberhinweis,
+- gibt den vollständigen Quelltext mit oder bietet ihn an,
+- macht Änderungen erkennbar.
 
-**Weitergeben** darfst du App und Quelltext, auch geändert, nur für nichtkommerzielle Zwecke und nur
-mit dem Lizenztext (oder seiner Adresse) und der Zeile „Required Notice“ aus `LICENSE.md`. Wer sie so
-bekommt, darf sie ebenfalls nur nichtkommerziell nutzen.
+Wer Sentimental nur nutzt, muss nichts davon tun.
 
-## Wofür du vorher eine Erlaubnis brauchst
+## Frühere Versionen
 
-Für **jede kommerzielle Nutzung**, zum Beispiel:
-
-- in einem Unternehmen oder als Selbstständige, auch nur intern
-- für bezahlte Aufträge, Marktforschung oder Auswertungen für Kunden
-- die App, den Quelltext oder Teile davon verkaufen, vermieten, in ein eigenes Produkt einbauen oder
-  als Dienst anbieten
-
-Ohne ausdrückliche Erlaubnis ist das nicht gestattet. Florian Bottermann-Noga steht einer
-kommerziellen Nutzung aber grundsätzlich offen gegenüber. Er möchte vorher ausdrücklich kontaktiert
-und um Einwilligung gebeten werden: per E-Mail an [mail@bottermann-noga.com](mailto:mail@bottermann-noga.com)
-oder öffentlich über das [Formular](https://github.com/FlorianBottermann-Noga/Sentimental/issues/new?template=kommerzielle-nutzung.yml)
-auf GitHub. Dieser Hinweis ist noch keine Erlaubnis. Ob und zu welchen Bedingungen es eine
-Erlaubnis gibt, entscheidet der Rechteinhaber im Einzelfall. Im Zweifel: fragen.
+Die GPL 3 gilt auch für alle früheren Versionen in diesem Repository, selbst wenn dort noch die PolyForm
+Noncommercial License steht.
 
 ## Kontakt
 
@@ -52,12 +40,10 @@ Website: [bottermann-noga.com](https://bottermann-noga.com)
 
 ## Was sonst noch gilt
 
-- **Einsehbar, nicht „Open Source“:** Der Quelltext liegt offen, damit sich nachprüfen lässt, was die
-  App tut. Open-Source-Lizenzen erlauben immer auch kommerzielle Nutzung; diese Lizenz tut das nicht.
 - **Gewährleistung und Haftung:** App und Quelltext sind nach bestem Wissen und Gewissen entwickelt,
   getestet und optimiert, auch mit Hilfe von künstlicher Intelligenz. Sie können trotzdem Fehler
   enthalten und werden ohne Gewähr überlassen. Du nutzt sie auf eigenes Risiko. Was genau gilt, steht im
-  [Haftungsausschluss](README.md#haftungsausschluss).
+  [Haftungsausschluss](README.md#haftungsausschluss), der die Lizenz ergänzt (Abschnitt 7 a der GPL).
 - **Fremde Bausteine** stehen unter ihren eigenen Lizenzen. Die App zeigt sie unter „Über die App“
   mit ihren Lizenztexten.
 - **Modelle:** Gemma 4 und Qwen3.6 (Apache-2.0) und Whisper (MIT) lädt die App bei Bedarf; sie

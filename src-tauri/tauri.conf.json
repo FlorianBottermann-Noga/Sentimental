@@ -31,7 +31,7 @@
     "shortDescription": "Sentimentanalysen lokal erstellen und anschaulich zeigen",
     "longDescription": "Sentimental analysiert Texte lokal auf dem eigenen Rechner, zeigt die Ergebnisse anschaulich und erstellt Berichte als PDF, HTML und Text.",
     "publisher": "Florian Bottermann-Noga",
-    "copyright": "© 2026 Florian Bottermann-Noga. Frei für nichtkommerzielle Nutzung (PolyForm Noncommercial 1.0.0).",
+    "copyright": "© 2026 Florian Bottermann-Noga. Open Source unter der GPL 3.",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
   }
 }

@@ -1,8 +1,8 @@
 # Entwickeln
 
 Für alle, die den Quelltext lesen, selbst bauen oder mitarbeiten wollen. Die App benutzen: siehe
-[README](../README.md) und [Handbuch](HANDBUCH.md). Für den Quelltext gilt dieselbe
-[Lizenz](../LIZENZ.md) wie für die App: frei nur für nichtkommerzielle Zwecke.
+[README](../README.md) und [Handbuch](HANDBUCH.md). Quelltext und App sind
+Open Source unter der [GPL 3](../LIZENZ.md).
 
 ## Aufbau
 

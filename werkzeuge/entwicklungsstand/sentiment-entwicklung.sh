@@ -11,7 +11,7 @@
 # Braucht die GitHub CLI (gh), einmal angemeldet. Das Skript meldet an, falls nötig; der Zugang
 # bleibt im Schlüsselbund von gh und steht in keiner Datei dieses Skripts.
 #
-# © 2026 Florian Bottermann-Noga. PolyForm Noncommercial 1.0.0 (LICENSE.md).
+# © 2026 Florian Bottermann-Noga. Open Source unter der GPL 3 (LICENSE).
 # Deutsche Anführungszeichen („…“) in Meldungen sind gewollt.
 # shellcheck disable=SC1111
 set -uo pipefail

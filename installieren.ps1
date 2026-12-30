@@ -10,7 +10,7 @@
 # Anführungszeichen noch Gedankenstriche oder ein großes A-Umlaut verwenden: Windows PowerShell 5.1
 # läse sie aus einer gespeicherten Datei falsch.
 #
-# (c) 2026 Florian Bottermann-Noga. PolyForm Noncommercial 1.0.0 (LICENSE.md).
+# (c) 2026 Florian Bottermann-Noga. Open Source unter der GPL 3 (LICENSE).
 & {
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'   # Die Fortschrittsanzeige bremst Windows PowerShell stark aus.

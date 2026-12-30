@@ -4,7 +4,7 @@
   import { hinweis } from "./tippzustand.svelte";
   // Über die App: Fassung, Lizenz, Modelle und die Lizenzen aller eingebauten Bausteine anderer Urheber.
   import { onMount } from "svelte";
-  import lizenztext from "../../LICENSE.md?raw";
+  import lizenztext from "../../LICENSE?raw";
   import { api, fehlertext } from "./api";
   import type { AbschriftStand, Baustein, Drittanbieter, ModellStand } from "./typen";
 
@@ -59,7 +59,7 @@
   <header>
     <div>
       <h2 id="ueber-titel">{programm}</h2>
-      <p class="leise-text klein">© 2026 Florian Bottermann-Noga · frei für nichtkommerzielle Nutzung</p>
+      <p class="leise-text klein">© 2026 Florian Bottermann-Noga · Open Source (GPL 3)</p>
     </div>
     <button class="symbol" onclick={schliessen} aria-label="Schließen" use:hinweis={"Schließen (Esc)"}><Symbol name="schliessen" /></button>
   </header>
@@ -69,14 +69,14 @@
 
     <h3>Lizenz</h3>
     <p>
-      Frei für nichtkommerzielle Nutzung: privat, in Schulen, Hochschulen und Forschung, in gemeinnützigen Organisationen und Behörden. Für kommerzielle
-      Nutzung frag vorher per E-Mail an <span class="adresse">mail@bottermann-noga.com</span>.
+      Sentimental ist Open Source und steht unter der GNU General Public License, Version 3. Du darfst es kostenlos nutzen, ansehen, ändern und weitergeben, auch
+      beruflich. Wer es weitergibt, gibt den Quelltext unter derselben Lizenz mit.
     </p>
     <p>
-      Der Quelltext liegt unter <span class="adresse">github.com/FlorianBottermann-Noga/Sentimental</span>. Er ist einsehbar, damit sich nachprüfen lässt, was die App tut, aber nicht „Open Source“: Auch für ihn gilt diese Lizenz.
+      Der Quelltext liegt unter <span class="adresse">github.com/FlorianBottermann-Noga/Sentimental</span>. Dort lässt sich nachprüfen, was die App tut.
     </p>
     <details>
-      <summary><span class="name">PolyForm Noncommercial License 1.0.0</span> <span class="lizenz">Lizenztext, englisch</span></summary>
+      <summary><span class="name">GNU General Public License, Version 3</span> <span class="lizenz">Lizenztext, englisch</span></summary>
       <pre>{lizenztext}</pre>
     </details>
 
